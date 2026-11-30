@@ -5,6 +5,22 @@ interface LandingItem {
   text: string;
 }
 
+export interface LandingTransferCopy extends LandingItem {
+  serverLabel: string;
+  encoder: string;
+  online: string;
+  offline: string;
+  restored: string;
+  waiting: string;
+  demoLabel: string;
+  play: string;
+  pause: string;
+  resume: string;
+  nextPhase: string;
+  received: string;
+  backlogReceived: string;
+}
+
 export interface LandingPresentationCopy {
   title: string;
   description: string;
@@ -35,6 +51,7 @@ interface LandingCopy {
     text: string;
     download: string;
     verify: string;
+    play: string;
     pause: string;
     resume: string;
     recorder: {
@@ -48,7 +65,7 @@ interface LandingCopy {
       shortcutSetup: string;
     };
   };
-  how: { title: string; steps: [LandingItem, LandingItem, LandingItem] };
+  how: LandingTransferCopy;
   deck: LandingPresentationCopy;
   situations: { title: string; items: LandingItem[] };
   verify: LandingItem & { action: string };
@@ -73,11 +90,12 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       menu: 'Меню'
     },
     hero: {
-      label: 'Личная безопасность и проверяемая видеозапись',
-      title: 'Запишите то, что важно.',
-      text: 'Храните видео вне телефона и оповещайте доверенных людей через SOS.',
+      label: 'Приложение для экстренной и проверяемой видеозаписи',
+      title: 'Запись как защита',
+      text: 'Видео передаётся на сервер во время съёмки. Подлинность записи можно проверить.',
       download: 'Скачать для Android',
       verify: 'Проверить запись',
+      play: 'Запустить демонстрацию',
       pause: 'Приостановить демонстрацию',
       resume: 'Возобновить демонстрацию',
       recorder: {
@@ -92,12 +110,21 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       }
     },
     how: {
-      title: 'От съёмки до проверки',
-      steps: [
-        { title: 'Запишите', text: 'Начните обычную съёмку или включите SOS, чтобы оповестить выбранных людей.' },
-        { title: 'Сохраните', text: 'При доступной сети части записи загружаются в удалённое хранилище.' },
-        { title: 'Подтвердите', text: 'Проверьте, откуда взялась запись и совпадает ли файл с сохранённой версией.' }
-      ]
+      title: 'Запись передаётся на сервер по ходу съёмки',
+      text: 'Видео кодируется непрерывно и сохраняется короткими фрагментами. Когда отсутствует связь, новые фрагменты сохраняются на телефоне и отправляются автоматически, когда сеть возвращается.',
+      serverLabel: 'Сервер',
+      encoder: 'Кодирование',
+      online: 'Трансляция',
+      offline: 'Нет соединения',
+      restored: 'Связь восстановилась',
+      waiting: 'Ожидают отправки',
+      demoLabel: 'Передача записи',
+      play: 'Запустить анимацию',
+      pause: 'Пауза',
+      resume: 'Продолжить',
+      nextPhase: 'Следующий этап',
+      received: 'Фрагмент принят сервером',
+      backlogReceived: 'Накопленные фрагменты приняты сервером'
     },
     deck: {
       title: 'Презентация E-stream',
@@ -163,11 +190,12 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       menu: 'Menu'
     },
     hero: {
-      label: 'Personal safety and verifiable video',
-      title: 'Record what matters.',
-      text: 'Keep recordings off your phone and alert people you trust with SOS.',
+      label: 'An app for emergency and verifiable video recording',
+      title: 'Record to protect what matters',
+      text: 'Video is sent to the server while you record. You can verify the recording’s authenticity.',
       download: 'Download for Android',
       verify: 'Verify a recording',
+      play: 'Play demo',
       pause: 'Pause demo',
       resume: 'Resume demo',
       recorder: {
@@ -182,12 +210,21 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       }
     },
     how: {
-      title: 'From capture to verification',
-      steps: [
-        { title: 'Record', text: 'Start a regular recording or turn on SOS to alert the people you selected.' },
-        { title: 'Save', text: 'Recorded segments upload to remote storage when a connection is available.' },
-        { title: 'Verify', text: 'Check where a recording came from and whether the file matches the saved version.' }
-      ]
+      title: 'Your recording uploads to the server as you film',
+      text: 'Video is encoded continuously and saved in short segments. While you’re offline, new segments are saved on your phone and upload automatically once you’re back online.',
+      serverLabel: 'Server',
+      encoder: 'Encoding',
+      online: 'Streaming',
+      offline: 'No connection',
+      restored: 'Connection restored',
+      waiting: 'Waiting to upload',
+      demoLabel: 'Recording upload',
+      play: 'Play animation',
+      pause: 'Pause',
+      resume: 'Resume',
+      nextPhase: 'Next step',
+      received: 'The server received the segment',
+      backlogReceived: 'The server received the queued segments'
     },
     deck: {
       title: 'E-stream presentation',
@@ -256,11 +293,12 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       menu: 'Menú'
     },
     hero: {
-      label: 'Seguridad personal y vídeo verificable',
-      title: 'Graba lo que importa.',
-      text: 'Guarda los vídeos fuera del teléfono y avisa a tus contactos de confianza con SOS.',
+      label: 'App para grabar en emergencias y crear vídeos verificables',
+      title: 'Graba para proteger',
+      text: 'El vídeo se envía al servidor mientras grabas. Puedes verificar su autenticidad.',
       download: 'Descargar para Android',
       verify: 'Verificar grabación',
+      play: 'Iniciar la demostración',
       pause: 'Pausar la demostración',
       resume: 'Reanudar la demostración',
       recorder: {
@@ -275,12 +313,21 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       }
     },
     how: {
-      title: 'De la grabación a la verificación',
-      steps: [
-        { title: 'Graba', text: 'Inicia una grabación normal o activa SOS para avisar a los contactos seleccionados.' },
-        { title: 'Guarda', text: 'Cuando hay conexión, los fragmentos se suben al almacenamiento remoto.' },
-        { title: 'Verifica', text: 'Comprueba el origen de la grabación y si el archivo coincide con la versión guardada.' }
-      ]
+      title: 'La grabación se envía al servidor mientras grabas',
+      text: 'El vídeo se codifica de forma continua y se guarda en fragmentos cortos. Sin conexión, los fragmentos nuevos se guardan en el teléfono y se envían automáticamente cuando se restablece la conexión.',
+      serverLabel: 'Servidor',
+      encoder: 'Codificación',
+      online: 'Transmisión',
+      offline: 'Sin conexión',
+      restored: 'Conexión restablecida',
+      waiting: 'Pendientes de envío',
+      demoLabel: 'Envío de la grabación',
+      play: 'Reproducir animación',
+      pause: 'Pausar',
+      resume: 'Continuar',
+      nextPhase: 'Siguiente paso',
+      received: 'El servidor ha recibido el fragmento',
+      backlogReceived: 'El servidor ha recibido los fragmentos pendientes'
     },
     deck: {
       title: 'Presentación de E-stream',
@@ -346,11 +393,12 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       menu: 'Menüü'
     },
     hero: {
-      label: 'Isiklik turvalisus ja tõendatav video',
-      title: 'Salvesta see, mis loeb.',
-      text: 'Talleta video väljaspool telefoni ja teavita SOS-režiimis usaldusisikuid.',
+      label: 'Rakendus hädaolukordadeks ja tõendatavaks videosalvestuseks',
+      title: 'Salvesta, et kaitsta',
+      text: 'Video saadetakse salvestamise ajal serverisse. Salvestise ehtsust saab kontrollida.',
       download: 'Laadi alla Androidile',
       verify: 'Kontrolli salvestist',
+      play: 'Käivita esitlus',
       pause: 'Peata esitlus',
       resume: 'Jätka esitlust',
       recorder: {
@@ -365,12 +413,21 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       }
     },
     how: {
-      title: 'Salvestamisest kontrollini',
-      steps: [
-        { title: 'Salvesta', text: 'Alusta tavalist salvestust või lülita valitud inimeste teavitamiseks sisse SOS.' },
-        { title: 'Talleta', text: 'Võrguühenduse olemasolul laaditakse salvestise osad kaughoidlasse.' },
-        { title: 'Kontrolli', text: 'Vaata, kust salvestis pärineb ja kas fail vastab talletatud versioonile.' }
-      ]
+      title: 'Salvestis saadetakse serverisse filmimise ajal',
+      text: 'Video kodeeritakse pidevalt ja salvestatakse lühikeste lõikudena. Ühenduse puudumisel salvestatakse uued lõigud telefoni ja saadetakse ühenduse taastudes automaatselt.',
+      serverLabel: 'Server',
+      encoder: 'Kodeerimine',
+      online: 'Edastamine',
+      offline: 'Ühendus puudub',
+      restored: 'Ühendus taastus',
+      waiting: 'Ootavad saatmist',
+      demoLabel: 'Salvestise saatmine',
+      play: 'Käivita animatsioon',
+      pause: 'Peata',
+      resume: 'Jätka',
+      nextPhase: 'Järgmine etapp',
+      received: 'Server sai lõigu kätte',
+      backlogReceived: 'Server sai ootel olnud lõigud kätte'
     },
     deck: {
       title: 'E-streami esitlus',
@@ -433,11 +490,12 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       menu: 'Ընտրացանկ'
     },
     hero: {
-      label: 'Անձնական անվտանգություն և ստուգելի տեսագրություն',
-      title: 'Նկարահանեք կարևորը։',
-      text: 'Պահեք տեսագրությունները հեռախոսից դուրս և SOS-ով տեղեկացրեք վստահելի մարդկանց։',
+      label: 'Արտակարգ և ստուգելի տեսագրման հավելված',
+      title: 'Տեսագրեք ու պաշտպանեք',
+      text: 'Տեսանյութն ուղարկվում է սերվեր նկարահանման պահին։ Իսկությունը ստուգելի է։',
       download: 'Ներբեռնել Android-ի համար',
       verify: 'Ստուգել տեսագրությունը',
+      play: 'Սկսել ցուցադրումը',
       pause: 'Դադարեցնել ցուցադրումը',
       resume: 'Շարունակել ցուցադրումը',
       recorder: {
@@ -452,12 +510,21 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       }
     },
     how: {
-      title: 'Նկարահանումից մինչև ստուգում',
-      steps: [
-        { title: 'Նկարահանեք', text: 'Սկսեք սովորական տեսագրություն կամ միացրեք SOS ռեժիմը՝ ընտրված մարդկանց տեղեկացնելու համար։' },
-        { title: 'Պահեք', text: 'Ցանցի առկայության դեպքում տեսագրության մասերը վերբեռնվում են հեռակա պահոց։' },
-        { title: 'Ստուգեք', text: 'Պարզեք տեսագրության ծագումը և ստուգեք, թե արդյոք ֆայլը համապատասխանում է պահված տարբերակին։' }
-      ]
+      title: 'Տեսագրությունն ուղարկվում է սերվեր նկարահանման ընթացքում',
+      text: 'Տեսանյութը կոդավորվում է անընդհատ և պահվում կարճ հատվածներով։ Կապի բացակայության դեպքում նոր հատվածները պահվում են հեռախոսում և ավտոմատ ուղարկվում կապը վերականգնվելուն պես։',
+      serverLabel: 'Սերվեր',
+      encoder: 'Կոդավորում',
+      online: 'Հեռարձակում',
+      offline: 'Կապ չկա',
+      restored: 'Կապը վերականգնվել է',
+      waiting: 'Սպասում են ուղարկման',
+      demoLabel: 'Տեսագրության փոխանցում',
+      play: 'Միացնել անիմացիան',
+      pause: 'Դադար',
+      resume: 'Շարունակել',
+      nextPhase: 'Հաջորդ փուլ',
+      received: 'Սերվերը ստացել է հատվածը',
+      backlogReceived: 'Սերվերը ստացել է կուտակված հատվածները'
     },
     deck: {
       title: 'E-stream-ի ներկայացումը',

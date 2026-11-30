@@ -1,0 +1,108 @@
+.protection {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+.switch {
+  display: grid;
+  justify-items: start;
+  align-items: center;
+  flex: 0 0 3.25rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 1rem;
+  padding: .25rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.switch span {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 1.6rem;
+  padding: .2rem;
+  border-radius: 1rem;
+  background: #63727e;
+}
+
+.switch span::before {
+  content: '';
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: #fffdf9;
+}
+
+.switch[aria-checked='true'] span { justify-content: end; background: #1a5573; }
+.switch:disabled { cursor: default; opacity: .55; }
+
+.durations,
+.duration-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+}
+
+.durations {
+  margin: 1rem 0;
+  padding: .8rem .9rem;
+  border-radius: .55rem;
+  background: #eef1ef;
+}
+
+.duration-fields { align-items: end; }
+.month-note { display: block; margin-top: .15rem; font: inherit; }
+
+dt,
+label {
+  display: block;
+  font-size: .86rem;
+  font-weight: 650;
+}
+
+dd {
+  margin: .2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+label input,
+label select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.85rem;
+  margin-top: .32rem;
+  padding: .55rem .68rem;
+  border: 1px solid #aebbc4;
+  border-radius: .55rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: max(1rem, 16px);
+  font-weight: 500;
+}
+
+input[readonly],
+select:disabled { background: #eef1ef; }
+
+dialog {
+  position: fixed;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: .95rem;
+  background: #fdfcf9;
+  color: var(--ink);
+  box-shadow: 0 1rem 3rem #14283c3b;
+}
+
+dialog::backdrop { background: #14283ca8; }
+.dialog-body { margin: 0; padding: clamp(1rem, 3vw, 1.5rem); }
+.dialog-body h2 { font-size: 1.15rem; font-weight: 720; }
+.dialog-body p { margin-top: .4rem; font-size: .92rem; color: var(--muted); }
+.dialog-body label { margin-top: .9rem; }
+.dialog-body .actions { justify-content: end; }

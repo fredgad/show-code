@@ -1,0 +1,146 @@
+<org-settings-heading [title]="title"></org-settings-heading>
+
+@if (loadStatus() === 'error') {
+  <div class="panel status-row">
+    <p role="status">{{ text(profile.loadError) }}</p>
+    <button class="button" type="button" (click)="reload()">{{ text(profile.retry) }}</button>
+  </div>
+} @else if (loadStatus() !== 'ready') {
+  <p class="panel intro" role="status">{{ text(profile.loading) }}</p>
+} @else {
+  @if (protection() !== null) {
+    <section class="panel" aria-labelledby="deletion-protection-title">
+      <div class="status-row protection">
+        <div>
+          <h2 id="deletion-protection-title">{{ text(copy.guard) }}</h2>
+          <p>{{ text(copy.guardHint) }}</p>
+        </div>
+        <button class="switch" type="button" role="switch" aria-labelledby="deletion-protection-title"
+          [attr.aria-checked]="protection()" [disabled]="saving() !== null" (click)="toggleProtection(disableDialog)">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div aria-live="polite">
+        @if (feedback(); as result) {
+          @if (result.setting === 'protection') {
+            <p class="feedback" [class.error]="result.error">{{ text(result.message) }}</p>
+          }
+        }
+      </div>
+    </section>
+  }
+
+  @for (field of durations(); track field.key) {
+    <section class="panel" [attr.aria-labelledby]="field.key + '-heading'">
+      <h2 [id]="field.key + '-heading'">{{ text(copy[field.key]) }}</h2>
+      <p>{{ text(field.key === 'delay' ? copy.delayHint : copy.retentionHint) }}</p>
+
+      <dl class="durations">
+        <div>
+          <dt>{{ text(copy.current) }}</dt>
+          <dd>{{ formatDuration(field.saved, field.units) }}</dd>
+        </div>
+        @if (field.key === 'retention' && field.max !== null) {
+          <div>
+            <dt>{{ text(copy.maximum) }}</dt>
+            <dd>{{ formatDuration(field.max, field.units) }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (draft(field); as selection) {
+        <form (submit)="$event.preventDefault(); submitDuration(field, immediateDialog)">
+          <div class="duration-fields">
+            <label [attr.for]="field.key + '-amount'">
+              {{ text(copy.duration) }}
+              <input #amount [id]="field.key + '-amount'" type="number" inputmode="numeric" step="1"
+                [min]="minFor(field, selection.unit)" [attr.max]="maxFor(field, selection.unit)"
+                [value]="selection.amount ?? ''" [readonly]="saving() !== null"
+                [attr.aria-describedby]="field.key + '-range'" (input)="setAmount(field, amount.valueAsNumber)" />
+            </label>
+            <label [attr.for]="field.key + '-unit'">
+              {{ text(copy.unit) }}
+              <select #unit [id]="field.key + '-unit'" [disabled]="saving() !== null" (change)="setUnit(field, unit.value)">
+                @for (option of field.units; track option.name) {
+                  <option [value]="option.name" [selected]="option.name === selection.unit.name"
+                    [disabled]="!unitAllowed(field, option)">{{ text(copy[option.name]) }}</option>
+                }
+              </select>
+            </label>
+          </div>
+
+          <p class="note" [id]="field.key + '-range'">
+            {{ text(copy.range) }} · {{ formatRange(field, selection.unit) }}
+            @if (selection.unit.name === 'month') {
+              <span class="month-note">{{ text(copy.monthLength) }}</span>
+            }
+          </p>
+          <div aria-live="polite">
+            @if (feedback(); as result) {
+              @if (result.setting === field.key) {
+                <p class="feedback" [class.error]="result.error">{{ text(result.message) }}</p>
+              }
+            }
+          </div>
+          <div class="actions">
+            <button class="button primary" type="submit" [disabled]="!canSave(field)">
+              {{ text(saving() === field.key ? shared.saving : shared.save) }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+
+  @if (protection() === null && durations().length === 0) {
+    <p class="panel intro" role="status">{{ text(shared.unavailable) }}</p>
+  }
+}
+
+<section class="panel notice" aria-labelledby="continuity-heading">
+  <h2 id="continuity-heading">{{ text(copy.continuity) }}</h2>
+  <p>{{ text(copy.continuityHint) }}</p>
+</section>
+
+<dialog #disableDialog aria-labelledby="disable-protection-title"
+  (cancel)="saving() && $event.preventDefault()"
+  (click)="closeFromBackdrop($event, disableDialog)"
+  (close)="password.value = ''; dialogError.set(null)">
+  <form class="dialog-body" (submit)="$event.preventDefault(); disableProtection(password, disableDialog)">
+    <h2 id="disable-protection-title">{{ text(copy.disable) }}</h2>
+    <p>{{ text(copy.enterPassword) }}</p>
+    <label for="protection-password">
+      {{ text(copy.password) }}
+      <input #password id="protection-password" type="password" autocomplete="current-password" required
+        autofocus [readonly]="saving() !== null" aria-describedby="protection-error" (input)="dialogError.set(null)" />
+    </label>
+    <div id="protection-error" aria-live="polite">
+      @if (dialogError(); as error) {
+        <p class="error">{{ text(error) }}</p>
+      }
+    </div>
+    <div class="actions">
+      <button class="button" type="button" [disabled]="saving() !== null" (click)="closeDialog(disableDialog)">{{ text(copy.cancel) }}</button>
+      <button class="button danger" type="submit" [disabled]="saving() !== null">{{ text(saving() ? shared.saving : copy.apply) }}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog #immediateDialog aria-labelledby="immediate-deletion-title"
+  (cancel)="saving() && $event.preventDefault()"
+  (click)="closeFromBackdrop($event, immediateDialog)"
+  (close)="dialogError.set(null)">
+  <div class="dialog-body">
+    <h2 id="immediate-deletion-title">{{ text(copy.confirmImmediate) }}</h2>
+    <p>{{ text(copy.immediateHint) }}</p>
+    <div aria-live="polite">
+      @if (dialogError(); as error) {
+        <p class="error">{{ text(error) }}</p>
+      }
+    </div>
+    <div class="actions">
+      <button class="button" type="button" autofocus [disabled]="saving() !== null" (click)="closeDialog(immediateDialog)">{{ text(copy.cancel) }}</button>
+      <button class="button danger" type="button" [disabled]="saving() !== null" (click)="confirmImmediate(immediateDialog)">{{ text(saving() ? shared.saving : copy.apply) }}</button>
+    </div>
+  </div>
+</dialog>

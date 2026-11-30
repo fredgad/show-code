@@ -48,11 +48,10 @@ export class ProfileNavigationComponent {
 
   readonly groups = computed(() => [
     { title: null, items: this.canOpenAdmin() ? [this.profile, PROFILE_NAVIGATION.admin] : [this.profile] },
-    { title: this.copy.media, items: [PROFILE_NAVIGATION.vault, PROFILE_NAVIGATION.capture] },
+    { title: this.copy.media, items: [PROFILE_NAVIGATION.capture, PROFILE_NAVIGATION.vault] },
     { title: this.copy.account, items: [
-      PROFILE_NAVIGATION.billing,
       PROFILE_NAVIGATION.trustedPeople,
-      PROFILE_NAVIGATION.notifications,
+      PROFILE_NAVIGATION.billing,
       PROFILE_NAVIGATION.settings
     ] }
   ]);

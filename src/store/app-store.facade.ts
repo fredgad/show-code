@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import * as actions from './app-store.actions';
 import * as selectors from './app-store.selectors';
-import { AuthI, RegisterI, StoreUserIN, TrustedPersonI, VideoDataI } from '@shared/interfaces';
+import { AuthI, RegisterI, StoreUserIN, TrustedPersonI, UserSettingsChanges, VideoDataI } from '@shared/interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class AppStoreFacade {
@@ -50,6 +50,10 @@ export class AppStoreFacade {
 
   public getUserData(refresh = false): void {
     this.store$.dispatch(actions.getUserData(refresh));
+  }
+
+  public applyUserSettings(changes: UserSettingsChanges): void {
+    this.store$.dispatch(actions.applyUserSettings({ changes }));
   }
 
   public getTrustedUsersByKeyIds(keyIds: string[]): void {

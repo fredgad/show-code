@@ -19,6 +19,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule, provideHttpClient, withFetch, with
 import { TimeoutInterceptor, TokenInterceptor } from '../shared/interceptors';
 import { EffectsModule } from '@ngrx/effects';
 import { AppStoreEffects } from '../store/app-store.effects';
+import { SiteThemeService } from '../shared/services/site-theme.service';
 
 const registerServiceWorker = () => () => {
   if (typeof window !== 'undefined') {
@@ -60,6 +61,13 @@ export const appConfig: ApplicationConfig = {
       HttpClientModule,
       BrowserAnimationsModule
     ]),
+
+    {
+      provide: APP_INITIALIZER,
+      useFactory: (themes: SiteThemeService) => () => themes.initialize(),
+      deps: [SiteThemeService],
+      multi: true
+    },
 
     {
       provide: APP_INITIALIZER,

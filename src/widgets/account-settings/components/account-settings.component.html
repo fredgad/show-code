@@ -5,7 +5,7 @@
 </ng-template>
 
 <div class="account-settings">
-  <h1>{{ text(title) }}</h1>
+  <org-settings-heading [title]="title"></org-settings-heading>
 
   @if (loadStatus() === 'error' || (loadStatus() === 'ready' && !user())) {
     <div class="panel load-status">
@@ -111,6 +111,9 @@
             (input)="emailFeedback.set(null)"
           />
           <p class="hint" id="email-hint">{{ text(copy.emailHint) }}</p>
+          <label for="account-email-password">{{ text(copy.currentPassword) }}</label>
+          <input id="account-email-password" type="password" autocomplete="current-password"
+            formControlName="currentPassword" [readOnly]="savingEmail()" aria-describedby="email-feedback" />
           <div class="live-feedback" aria-live="polite" id="email-feedback">
             <ng-container *ngTemplateOutlet="feedback; context: { $implicit: emailFeedback() }"></ng-container>
           </div>
@@ -128,15 +131,13 @@
         {{ text(copy.security) }}
       </h2>
 
-      <details #passwordDisclosure (toggle)="!passwordDisclosure.open && showPasswords.set(false)">
+      <details #passwordDisclosure (toggle)="onPasswordDisclosureToggle(passwordDisclosure.open)">
         <summary>
           {{ text(copy.changePassword) }}
           <svg class="icon" aria-hidden="true"><use href="assets/icons/profile.svg#chevron" /></svg>
         </summary>
 
-        <form class="password-form" [formGroup]="passwordForm" (ngSubmit)="submitPassword()">
-          <input type="text" autocomplete="username" [value]="account.username || account.email || ''" hidden readonly />
-
+        <form class="password-form" autocomplete="off" [formGroup]="passwordForm" (ngSubmit)="submitPassword()">
           <div class="password-toolbar">
             <p class="hint" id="password-hint">{{ text(copy.passwordHint) }}</p>
             <button type="button" class="text-button" (click)="showPasswords.set(!showPasswords())"
@@ -149,15 +150,20 @@
             <div>
               <label for="account-current-password">{{ text(copy.currentPassword) }}</label>
               <input
+                #currentPasswordInput
                 id="account-current-password"
                 [type]="showPasswords() ? 'text' : 'password'"
-                autocomplete="current-password"
+                autocomplete="off"
+                readonly
                 autocapitalize="none"
                 [spellcheck]="false"
                 formControlName="currentPassword"
-                [readOnly]="savingPassword()"
+                [readOnly]="savingPassword() || !editingCurrentPassword()"
+                [class.password-idle]="!editingCurrentPassword() && !savingPassword()"
                 aria-describedby="password-feedback"
                 [attr.aria-invalid]="passwordForm.controls.currentPassword.touched && passwordForm.controls.currentPassword.invalid ? 'true' : null"
+                (pointerdown)="editCurrentPassword(currentPasswordInput)"
+                (focus)="editCurrentPassword(currentPasswordInput)"
                 (input)="passwordFeedback.set(null)"
               />
             </div>
@@ -210,20 +216,13 @@
       </a>
     </section>
 
-    @if (deletionDelay(); as delay) {
-      <dl class="panel recording-settings">
-        <dt>{{ text(copy.deletionDelay) }}</dt>
-        <dd>{{ delay }}</dd>
-      </dl>
-    }
-
     <button class="button sign-out" type="button" (click)="signOutDialog.showModal()">
       <svg class="icon" aria-hidden="true"><use href="assets/icons/profile.svg#logout" /></svg>
       {{ text(copy.signOut) }}
     </button>
 
     <dialog #signOutDialog aria-labelledby="sign-out-title" aria-describedby="sign-out-prompt"
-      (click)="$event.target === signOutDialog && signOutDialog.close()">
+      (click)="$event.target === signOutDialog ? signOutDialog.close() : undefined">
       <div class="dialog-body">
         <h2 id="sign-out-title">{{ text(copy.signOut) }}</h2>
         <p id="sign-out-prompt">{{ text(copy.signOutPrompt) }}</p>

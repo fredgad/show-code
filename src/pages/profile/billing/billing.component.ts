@@ -1,9 +1,9 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Input, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LangService } from '@shared/services';
 import { Observable, finalize } from 'rxjs';
 import { BillingAccount, BillingApiService, BillingOffer, ProGrantKind, ProviderId, VaultQuota } from './billing-api.service';
@@ -24,6 +24,7 @@ export class BillingComponent implements OnInit {
   private readonly api = inject(BillingApiService);
   private readonly language = inject(LangService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly dates = inject(DatePipe);
   private readonly destroyRef = inject(DestroyRef);
@@ -34,9 +35,18 @@ export class BillingComponent implements OnInit {
   private readonly grantAttempts = new Map<string, string>();
   private readonly checkoutAttempts = new Map<string, string>();
 
-  readonly admin = this.route.snapshot.data['billingAdmin'] === true;
-  readonly canManage = signal(this.admin);
+  private readonly adminRoute = this.route.snapshot.data['billingAdmin'] === true;
+  readonly embedded = signal(false);
+  readonly canManage = signal(this.adminRoute);
   readonly account = signal<BillingAccount | null>(null);
+
+  @Input() set adminSnapshot(value: BillingAccount) {
+    this.embedded.set(true);
+    this.canManage.set(true);
+    this.account.set(value);
+  }
+
+  get admin(): boolean { return this.adminRoute || this.embedded(); }
   readonly vaultQuota = signal<VaultQuota | null>(null);
   readonly vaultQuotaLoading = signal(false);
   readonly offers = signal<BillingOffer[] | null>(null);
@@ -64,7 +74,7 @@ export class BillingComponent implements OnInit {
   revokeReason = '';
 
   ngOnInit(): void {
-    this.refresh();
+    if (!this.embedded()) this.refresh();
   }
 
   text(key: Message): string {
@@ -139,12 +149,15 @@ export class BillingComponent implements OnInit {
   }
 
   lookup(): void {
-    if (!this.canManage() || !this.query.trim() || this.busy()) return;
+    if (this.embedded() || !this.canManage() || !this.query.trim() || this.busy()) return;
     this.account.set(null);
     this.revokeId = '';
     this.revokeReason = '';
     this.grantReason = '';
-    this.run(this.api.lookup(this.query.trim()), account => this.account.set(account));
+    this.run(this.api.lookup(this.query.trim()), account => {
+      const ownerId = account.account?.id;
+      if (ownerId) void this.router.navigate(['/admin/users', ownerId, 'access'], { queryParams: { from: 'payments' } });
+    });
   }
 
   loadMore(): void {

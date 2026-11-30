@@ -42,27 +42,12 @@
 
       <div class="recorder-viewfinder_bottom">
         <span class="recorder-camera-name">{{ currentDeviceLabel$i() || cameraFallback$i() }}</span>
-        <span
-          class="recorder-storage-note"
-          [orgText]="{
-            ENG: 'The file remains on this page until the server confirms the upload',
-            ESP: 'El archivo permanece en esta página hasta que el servidor confirme la carga',
-            RUS: 'Файл остаётся на этой странице до подтверждения загрузки сервером'
-          }"
-        ></span>
       </div>
     </div>
 
     <div class="recorder-console">
       <div class="recorder-console_copy">
-        <strong
-          [orgText]="{
-            ENG: 'Video recorder',
-            ESP: 'Grabadora de vídeo',
-            RUS: 'Видеорегистратор'
-          }"
-          >Video recorder</strong
-        >
+        <strong>{{ recordingModeLabel$i() }}</strong>
         <span>{{ statusText$i() }}</span>
       </div>
 
@@ -76,7 +61,7 @@
         class="recorder-button --record"
         [disabled]="!canStart$i()"
         (click)="startRecording()"
-        [attr.aria-label]="statusText$i()"
+        [attr.aria-label]="recordingModeLabel$i()"
       >
         <span aria-hidden="true"></span>
       </button>
@@ -98,35 +83,52 @@
       </button>
     </div>
 
+    @if (streamingUploadAvailable$i() && canStart$i()) {
+    <p class="recorder-transfer">{{ serverCaptureNote$i() }}</p>
+    }
+    @if (uploadProgress$i(); as progress) {
+      @if (progress.total > 0) {
+      <p class="recorder-transfer" aria-live="polite">
+        {{ acceptedPartsLabel$i() }} {{ progress.acknowledged }} / {{ progress.total }}
+        @if (isRecording$i() && pendingUploadHint$i()) {
+          <span>{{ pendingUploadHint$i() }}</span>
+        }
+      </p>
+      }
+    }
+
     @if (hasPendingRecording$i()) {
     <section class="recorder-recovery" aria-live="assertive">
       <div>
-        <strong
-          [orgText]="{
-            ENG: 'The recording was created but not uploaded',
-            ESP: 'La grabación se creó pero no se cargó',
-            RUS: 'Запись создана, но не отправлена'
-          }"
-        ></strong>
         <p>{{ uploadErrorText$i() }}</p>
       </div>
       <div class="recorder-recovery_actions">
+        @if (uploadProgress$i()?.pending) {
         <button
           type="button"
           class="--primary"
           (click)="retryUpload()"
           [orgText]="{ ENG: 'Retry upload', ESP: 'Reintentar carga', RUS: 'Повторить отправку' }"
         ></button>
+        }
+        @if ((uploadProgress$i()?.total ?? 0) > (uploadProgress$i()?.acknowledged ?? 0)) {
         <button
           type="button"
-          (click)="downloadPendingRecording()"
-          [orgText]="{ ENG: 'Save a copy', ESP: 'Guardar copia', RUS: 'Сохранить копию' }"
+          (click)="downloadPendingPart()"
+          [orgText]="{ ENG: 'Download pending part', ESP: 'Descargar el fragmento pendiente', RUS: 'Скачать ожидающий фрагмент', EST: 'Laadi ootel osa alla', ARM: 'Ներբեռնել սպասող հատվածը' }"
         ></button>
+        }
+        @for (file of localCopies$i(); track file) {
+          <button type="button" (click)="downloadRecording(file, localCopies$i().length > 1 ? $index + 1 : undefined)">
+            <span [orgText]="{ ENG: 'Save a copy', ESP: 'Guardar copia', RUS: 'Сохранить копию' }"></span>
+            @if (localCopies$i().length > 1) { {{ $index + 1 }} }
+          </button>
+        }
         <button
           type="button"
           class="--danger"
           (click)="discardPendingRecording()"
-          [orgText]="{ ENG: 'Delete', ESP: 'Eliminar', RUS: 'Удалить' }"
+          [orgText]="{ ENG: 'Remove local copy', ESP: 'Eliminar la copia local', RUS: 'Удалить локальную копию', EST: 'Kustuta kohalik koopia', ARM: 'Ջնջել տեղային պատճենը' }"
         ></button>
       </div>
     </section>

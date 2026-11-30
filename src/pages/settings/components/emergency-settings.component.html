@@ -1,0 +1,53 @@
+<org-settings-heading [title]="title"></org-settings-heading>
+
+<section class="panel" aria-labelledby="sos-location-heading">
+  <h2 id="sos-location-heading">{{ text(copy.location) }}</h2>
+  <p>{{ text(copy.locationHint) }}</p>
+
+  @if (loadStatus() === 'error') {
+    <div class="status-row actions">
+      <p role="status">{{ text(profile.loadError) }}</p>
+      <button class="button" type="button" (click)="reload()">{{ text(profile.retry) }}</button>
+    </div>
+  } @else if (loadStatus() !== 'ready') {
+    <p class="note" role="status">{{ text(profile.loading) }}</p>
+  } @else if (savedMode()) {
+    <form (submit)="$event.preventDefault(); save()">
+      <fieldset aria-labelledby="sos-location-heading" [disabled]="saving()">
+        @for (option of options; track option.value) {
+          <label class="choice">
+            <input type="radio" name="sos-location-mode" [value]="option.value"
+              [checked]="selected() === option.value" (change)="select(option.value)" />
+            <span>
+              <strong>{{ text(option.title) }}</strong>
+              <span class="description">{{ text(option.description) }}</span>
+            </span>
+          </label>
+        }
+      </fieldset>
+
+      <div aria-live="polite">
+        @if (feedback(); as result) {
+          <p class="feedback" [class.error]="result === 'saveError'">{{ text(shared[result]) }}</p>
+        }
+      </div>
+      <div class="actions">
+        <button class="button primary" type="submit" [disabled]="saving() || selected() === savedMode()">
+          {{ text(saving() ? shared.saving : shared.save) }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <p class="note" role="status">{{ text(shared.unavailable) }}</p>
+  }
+</section>
+
+<section class="panel notice" aria-labelledby="android-methods-heading">
+  <h2 id="android-methods-heading">{{ text(copy.methods) }}</h2>
+  <p>{{ text(copy.methodsHint) }}</p>
+  <ul>
+    @for (method of methods; track $index) {
+      <li>{{ text(method) }}</li>
+    }
+  </ul>
+</section>

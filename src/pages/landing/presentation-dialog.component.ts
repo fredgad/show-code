@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, Input, ViewChild, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { SiteThemeService } from '@shared/services';
 import { LandingPresentationCopy } from './landing.copy';
 
 @Component({
@@ -14,7 +15,9 @@ export class PresentationDialogComponent {
   private readonly document = inject(DOCUMENT);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly siteTheme = inject(SiteThemeService);
   private loadedLanguage?: string;
+  private loadedThemeId?: string;
   private trigger?: HTMLElement;
   private loadTimer?: ReturnType<typeof setTimeout>;
 
@@ -25,6 +28,7 @@ export class PresentationDialogComponent {
 
   public readonly frameSources = signal<readonly SafeResourceUrl[]>([]);
   public readonly status = signal<'loading' | 'ready' | 'error'>('loading');
+  public readonly coverTitle = signal<string | null>(null);
 
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.loadTimer));
@@ -37,7 +41,7 @@ export class PresentationDialogComponent {
     }
 
     this.trigger = trigger;
-    if (this.loadedLanguage !== this.language || this.status() === 'error') {
+    if (this.loadedLanguage !== this.language || this.loadedThemeId !== this.siteTheme.theme().id || this.status() === 'error') {
       this.load();
     }
 
@@ -71,8 +75,11 @@ export class PresentationDialogComponent {
   public load(): void {
     clearTimeout(this.loadTimer);
     this.loadedLanguage = this.language;
+    this.loadedThemeId = this.siteTheme.theme().id;
     this.status.set('loading');
-    const url = `assets/landing/presentation/index.html?embed=1&lang=${encodeURIComponent(this.language)}`;
+    this.coverTitle.set(null);
+    const params = new URLSearchParams({ embed: '1', lang: this.language, theme: this.loadedThemeId });
+    const url = `assets/landing/presentation/index.html?${params}`;
     this.frameSources.set([this.sanitizer.bypassSecurityTrustResourceUrl(url)]);
     this.loadTimer = setTimeout(() => this.status.set('error'), 15000);
   }
@@ -108,6 +115,7 @@ export class PresentationDialogComponent {
       this.dialog.nativeElement.close();
     } else if (event.data.action === 'ready' || event.data.action === 'error') {
       clearTimeout(this.loadTimer);
+      this.coverTitle.set(event.data.action === 'ready' && typeof event.data.title === 'string' ? event.data.title : null);
       this.status.set(event.data.action);
     }
   }

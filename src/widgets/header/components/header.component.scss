@@ -35,7 +35,7 @@
   letter-spacing: -.045em;
 }
 
-.brand-logo { flex: 0 0 auto; gap: .68rem; white-space: nowrap; }
+.brand-logo { flex: 0 0 auto; gap: .68rem; white-space: nowrap; color: var(--site-brand, inherit); }
 .brand-logo img { display: block; object-fit: contain; }
 .page-title {
   min-width: 0;
@@ -84,7 +84,7 @@
 :host(.landing-header) .header-menu, :host(.section-header) .header-menu { display: none; }
 
 .menu-link { padding: .75rem .9rem; border-radius: .35rem; }
-.menu-link:hover, .font-buttons button:hover { background: #eeefeb; }
+.menu-link:hover, .font-buttons button:hover { background: var(--site-tint-hover, #eeefeb); }
 
 .font-control {
   display: grid;
@@ -107,7 +107,7 @@
   font-size: 1.15rem;
 }
 
-:focus-visible { outline: 2px solid #3265a2; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--site-focus, #3265a2); outline-offset: 3px; }
 
 @media (max-width: site-theme.$mobile-nav-breakpoint) {
   .topbar { grid-template-columns: minmax(0, 1fr) auto; min-height: 4.4rem; gap: .75rem; }

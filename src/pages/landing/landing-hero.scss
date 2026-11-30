@@ -1,5 +1,7 @@
+@use 'site-theme';
+
 .hero {
-  --hero-background: #182d44;
+  --hero-background: var(--site-deep, #182d44);
   --hero-content-inset: clamp(1.5rem, 5vw, 4.5rem);
   position: relative;
   isolation: isolate;
@@ -28,6 +30,7 @@
 }
 .hero-media {
   z-index: -1;
+  background: radial-gradient(ellipse at 73% 24%, #334d61, transparent 62%), var(--hero-background);
 }
 .hero-media img,
 .hero-media video {
@@ -58,7 +61,7 @@
   grid-area: copy;
 }
 .hero-label {
-  color: #d2deea;
+  color: var(--site-action, #d2deea);
   font-size: 0.88rem;
   font-weight: 570;
   line-height: 1.35;
@@ -75,7 +78,7 @@
 .hero-description {
   max-width: 28rem;
   color: #edf0f2;
-  font-size: clamp(1rem, 1.55vw, 1.2rem);
+  font-size: clamp(1.06rem, 1.7vw, 1.28rem);
   line-height: 1.55;
 }
 .hero-actions {
@@ -212,7 +215,6 @@
 }
 
 .recorder-camera,
-.recorder-camera img,
 .recorder-camera canvas,
 .recorder-camera::after {
   position: absolute;
@@ -221,7 +223,6 @@
 .recorder-camera {
   z-index: -1;
 }
-.recorder-camera img,
 .recorder-camera canvas {
   width: 100%;
   height: 100%;
@@ -232,22 +233,15 @@
   content: '';
   background: linear-gradient(0deg, #071320e8, #07132028 39%, transparent 67%);
 }
-.film-toggle {
-  position: absolute;
-  inset: auto 0.85rem 0.85rem auto;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 1px solid #ffffff68;
-  border-radius: 50%;
-  background: #122334c9;
-  color: #fff;
-  pointer-events: auto;
+@media (prefers-reduced-motion: no-preference) {
+  .hero-media video {
+    transition: opacity 0.18s ease-out;
+  }
 }
-.film-toggle:hover {
-  background: #223a52;
+.film-toggle {
+  @include site-theme.film-toggle;
+  inset: auto 0.85rem 0.85rem auto;
+  pointer-events: auto;
 }
 .hero :focus-visible {
   outline-color: #ffdfa5;
@@ -297,7 +291,7 @@
     font-size: 0.82rem;
   }
   .hero-description {
-    font-size: 0.96rem;
+    font-size: 1.02rem;
     line-height: 1.45;
   }
   .hero-actions {

@@ -120,7 +120,7 @@
 }
 
 .verify-button:hover:not(:disabled) { background: var(--verify-tint); }
-.verify-button.primary { border-color: transparent; background: var(--amber); color: #102033; }
+.verify-button.primary { border-color: transparent; background: var(--amber); color: var(--site-on-action, #102033); }
 .verify-button.primary:hover:not(:disabled) { background: #ffdda1; }
 
 .verify-guide-card {

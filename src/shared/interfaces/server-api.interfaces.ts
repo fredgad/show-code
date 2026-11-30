@@ -23,7 +23,23 @@ export interface StoreStateI {
 
 export type TarifType = 'базовый' | 'Премиум';
 
-interface StoreUserI {
+export interface UserRecordingSettings {
+  deletionPasswordRequired: boolean;
+  videoDeletionDelayMinutes: number;
+  videoAutoDeleteHours: number;
+}
+
+export type RecordingSettingsUpdate = Partial<UserRecordingSettings> & { password?: string };
+export type SosLocationMode = 'request' | 'available' | 'off';
+
+export interface UserPreferences {
+  vaultFolderLayout?: 'grid' | 'list';
+  sosLocationMode?: SosLocationMode;
+}
+
+export type UserSettingsChanges = Partial<UserRecordingSettings> & { preferences?: UserPreferences };
+
+interface StoreUserI extends Partial<UserRecordingSettings> {
   username: string;
   keyId: string;
   email: string;
@@ -31,9 +47,8 @@ interface StoreUserI {
   userId?: string;
   image?: string;
   tarif?: TarifType;
-  deletionPasswordRequired?: boolean;
-  videoDeletionDelayMinutes?: number;
-  preferences?: { vaultFolderLayout?: 'grid' | 'list' };
+  limits?: { minRetentionHours?: number; maxRetentionHours?: number | null };
+  preferences?: UserPreferences;
 
   outgoingReq?: string[];
   incomingReq?: string[];
@@ -166,11 +181,17 @@ export interface CaptureManifestI {
   gaps: Array<{ kind: string; videoOffsetMs?: number; startedAt?: string | null; endedAt?: string | null }>;
 }
 
-export type EvidenceCaptureSource = 'device_segments' | 'live_recovery' | 'camera_gateway' | 'camera_stream' | 'test_source';
+export type EvidenceCaptureSource = 'browser' | 'device_segments' | 'live_recovery' | 'camera_gateway' | 'camera_stream' | 'test_source';
 
 export interface EvidenceRecordI {
   captureManifest?: CaptureManifestI | null;
   captureSource?: EvidenceCaptureSource | null;
+  uploadTiming?: {
+    segmentCount: number;
+    measuredSegments: number;
+    maxDelayMs: number | null;
+    samples: Array<{ videoOffsetMs: number; delayMs: number | null }>;
+  } | null;
   androidKeyProof?: {
     version: 1;
     segmentCount: number;

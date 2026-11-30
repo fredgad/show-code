@@ -1,7 +1,20 @@
-<org-header></org-header>
+<h1>{{ title() }}</h1>
 
-<main class="settings">
-  <org-account-settings></org-account-settings>
-</main>
-
-<footer><a href="mailto:support@e-stream.app">{{ support() }}</a></footer>
+<div class="sections">
+  @for (section of sections; track section.path) {
+    <a class="section" [routerLink]="section.path">
+      <div class="section-icon">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <use [attr.href]="'assets/icons/profile.svg#' + section.icon" />
+        </svg>
+      </div>
+      <div class="section-copy">
+        <h2>{{ language.resolveText(section.title) }}</h2>
+        <p>{{ language.resolveText(section.description) }}</p>
+      </div>
+      <svg class="icon forward" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="assets/icons/profile.svg#chevron" />
+      </svg>
+    </a>
+  }
+</div>

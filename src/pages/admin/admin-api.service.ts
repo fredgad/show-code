@@ -1,14 +1,20 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { APP_API_URL } from '@shared/constants';
-import { LocalStorageService } from '@shared/services';
+import { LocalStorageService, type SiteTheme } from '@shared/services';
 import { Observable, finalize, shareReplay } from 'rxjs';
 import type { BillingPayment } from '../profile/billing/billing-api.service';
+import type { AdminAnalyticsPeriod } from './analytics/admin-analytics-period.component';
 
 export interface AdminSession {
   id: string;
   username: string;
-  permissions: { users: boolean; billing: boolean };
+  permissions: { users: boolean; billing: boolean; themes: boolean };
+}
+
+export interface AdminSiteThemes {
+  activeTheme: SiteTheme;
+  themes: SiteTheme[];
 }
 
 export interface AdminPage<T> {
@@ -27,6 +33,16 @@ export interface AdminUser {
   proSources?: AdminProSource[];
 }
 
+export interface AdminUserFilters {
+  q: string;
+  plan: string;
+  proSource: string;
+  registeredFrom?: string;
+  registeredTo?: string;
+  purchasedFrom?: string;
+  purchasedTo?: string;
+}
+
 export interface AdminPayment extends BillingPayment {
   ownerId: string;
   account: Pick<AdminUser, 'username' | 'email'> | null;
@@ -40,6 +56,14 @@ export interface AdminAuditEvent {
   reason: string;
   actor: { id: string; username: string | null };
   account: Pick<AdminUser, 'id' | 'username' | 'email'>;
+}
+
+export interface AdminRegistrations {
+  from: string | null;
+  to: string;
+  count: number;
+  before: number;
+  days: { day: string; count: number }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -64,8 +88,20 @@ export class AdminApiService {
     return request;
   }
 
-  users(filters: { q: string; plan: string; proSource: string }, cursor?: string) {
-    return this.page<AdminUser>('users', filters, cursor);
+  users(filters: AdminUserFilters, cursor?: string) {
+    return this.page<AdminUser>('users', { ...filters }, cursor);
+  }
+
+  registrations(params: AdminAnalyticsPeriod) {
+    return this.http.get<AdminRegistrations>(`${this.base}/analytics/registrations`, { params });
+  }
+
+  siteThemes() {
+    return this.http.get<AdminSiteThemes>(`${this.base}/themes`);
+  }
+
+  setSiteTheme(themeId: string) {
+    return this.http.put<{ theme: SiteTheme }>(`${this.base}/themes`, { themeId });
   }
 
   payments(filters: { provider: string; status: string }, cursor?: string) {

@@ -41,6 +41,7 @@ const CAMERA_VERIFICATION_TEXT: Record<
   EvidenceCaptureSource | 'derived' | 'unavailable' | 'details_unavailable',
   { status: VerifyTextKey; detail: VerifyTextKey }
 > = {
+  browser: { status: 'camera_browser_status', detail: 'camera_browser_detail' },
   device_segments: { status: 'camera_segments_status', detail: 'camera_segments_detail' },
   live_recovery: { status: 'camera_live_status', detail: 'camera_live_detail' },
   camera_gateway: { status: 'camera_gateway_status', detail: 'camera_gateway_detail' },
@@ -195,6 +196,14 @@ export class VerifyComponent {
 
   public formatSeconds(value: number): string {
     return this.secondsFormat().format(value);
+  }
+
+  public formatUploadDelay(delayMs: number): string {
+    if (delayMs < 60_000) return this.formatSeconds(delayMs / 1000);
+    const minutes = delayMs / 60_000;
+    const unit = minutes < 60 ? 'minute' : 'hour';
+    const value = minutes < 60 ? minutes : minutes / 60;
+    return new Intl.NumberFormat(this.locale(), { style: 'unit', unit, maximumFractionDigits: 1 }).format(value);
   }
 
   public formatLocation(location: EvidenceLocationI | null): string {

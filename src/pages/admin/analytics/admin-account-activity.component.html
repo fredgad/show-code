@@ -1,0 +1,63 @@
+<section class="report" aria-labelledby="account-activity-title" [attr.aria-busy]="busy()">
+  <header class="heading">
+    <h2 id="account-activity-title">{{ text('accountActivity') }}</h2>
+    <div class="actions">
+      @if (excluded() !== null) {
+        <button type="button" class="refresh" [disabled]="exclusionBusy()" (click)="toggleExcluded()">{{ text(excluded() ? 'includeAccount' : 'excludeAccount') }}</button>
+      }
+      <button type="button" class="refresh" [disabled]="busy()" (click)="reload()">{{ text('refresh') }}</button>
+    </div>
+  </header>
+
+  <div class="panel"><org-admin-analytics-period [period]="period" [busy]="busy()" (periodChange)="load($event)" /></div>
+
+  @if (failed() || exclusionFailed()) { <p class="panel notice" role="alert">{{ text('error') }}</p> }
+  @if (busy()) { <p class="panel note" role="status">{{ text('loading') }}</p> }
+
+  @if (report(); as data) {
+    <dl class="metrics activity-metrics">
+      <div class="panel"><dt>{{ text('appOpens') }}</dt><dd>{{ number(totals().opens) }}</dd></div>
+      <div class="panel"><dt>{{ text('appRecordings') }}</dt><dd>{{ number(totals().recordings) }}</dd></div>
+    </dl>
+    <section class="panel" aria-labelledby="account-activity-chart">
+      <h2 id="account-activity-chart">{{ text('activityByDay') }}</h2>
+      <org-admin-daily-chart [data]="{ from: data.from, to: data.to, points: chartPoints(), series: chartSeries() }"
+        (daySelected)="selectDay($event)" (rangeSelected)="load($event)" />
+    </section>
+    @if (day(); as selected) {
+      <section class="panel" aria-labelledby="account-activity-events" [attr.aria-busy]="eventsBusy()">
+        <h2 id="account-activity-events">{{ text('dayEvents') }} <time [attr.datetime]="selected">{{ date(selected) }}</time></h2>
+        @if (events().length) {
+          <div class="section-table">
+            <table aria-labelledby="account-activity-events">
+              <thead><tr><th scope="col">{{ text('timeUtc') }}</th><th scope="col">{{ text('event') }}</th><th scope="col">{{ text('method') }}</th></tr></thead>
+              <tbody>
+                @for (event of events(); track event.key) {
+                  <tr>
+                    <td><time [attr.datetime]="event.at">{{ time(event.at) }}</time></td>
+                    @if (event.kind === 'open') {
+                      <td>{{ text('openedApp') }}</td><td>{{ text(event.platform) }}</td>
+                    } @else {
+                      <td>{{ text('recording') }}</td><td>{{ text(event.purpose) }} · {{ text(event.live ? 'recordingLive' : 'recordingUpload') }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @if (eventsBusy()) {
+          <p class="note event-status" role="status">{{ text('loading') }}</p>
+        } @else if (eventsFailed()) {
+          <p class="notice event-status" role="alert">{{ text('error') }}</p>
+          <button type="button" class="refresh more" (click)="retryEvents()">{{ text('refresh') }}</button>
+        } @else if (!events().length) {
+          <p class="note" role="status">{{ text('noDayEvents') }}</p>
+        }
+        @if (cursor() && !eventsFailed()) {
+          <button type="button" class="refresh more" [disabled]="eventsBusy()" (click)="moreEvents()">{{ text('loadMore') }}</button>
+        }
+      </section>
+    }
+  }
+</section>

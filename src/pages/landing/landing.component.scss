@@ -35,7 +35,7 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 2px solid #3265a2;
+  outline: 2px solid var(--site-focus, #3265a2);
   outline-offset: 4px;
 }
 
@@ -91,9 +91,8 @@ button {
 .brand-mark {
   object-fit: contain;
 }
-.primary-link { padding: .6rem 0; }
-.primary-link,
-.menu-link {
+.primary-link {
+  padding: .6rem 0;
   border: 0;
   background: transparent;
   text-align: start;
@@ -103,13 +102,8 @@ button {
   text-decoration: underline;
   text-underline-offset: 0.24em;
 }
-.menu-link {
-  padding: 0.75rem 0.9rem;
-  border-radius: 0.35rem;
-}
-.menu-link:hover {
-  background: #eeefeb;
-}
+.menu-links { display: grid; gap: .15rem; }
+.menu-link { @include site-theme.navigation-item; }
 
 .button {
   display: inline-flex;
@@ -125,11 +119,11 @@ button {
   line-height: 1.25;
 }
 .button-primary {
-  color: #102033;
+  color: var(--site-on-action, #102033);
   background: var(--amber);
 }
 .button-primary:hover {
-  background: #ffdda1;
+  background: var(--site-action-hover, #ffdda1);
 }
 .button-ghost {
   border-color: #ffffff68;

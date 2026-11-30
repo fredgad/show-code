@@ -1,0 +1,48 @@
+<div [hidden]="!hasDates()" class="chart">
+  <div class="readout">
+    <strong>{{ dateLabel() }}</strong>
+    <ul class="legend">
+      @for (item of series(); track $index) {
+        <li><span class="swatch" [style.background]="colors[$index % colors.length]" aria-hidden="true"></span>
+          <span>{{ item.label }}</span> <strong>{{ number(values()[$index]) }}</strong></li>
+      }
+    </ul>
+  </div>
+  <div class="day-inspection" role="slider" [attr.tabindex]="span() > 0 ? 0 : null"
+    [attr.aria-label]="text('chooseDay')" aria-valuemin="0" [attr.aria-valuemax]="span()"
+    [attr.aria-valuenow]="selected()" [attr.aria-valuetext]="dateLabel()" (keydown)="selectByKey($event)">
+    <canvas #canvas aria-hidden="true" (click)="selectByPointer($event)"
+      (pointermove)="showBarValue($event)" (pointerleave)="hoveredBar.set(null)" (pointercancel)="hoveredBar.set(null)"></canvas>
+    @if (hoveredBar(); as bar) {
+      <span class="bar-value" aria-hidden="true" [style.left.px]="bar.left + bar.width / 2"
+        [style.top.px]="bar.top >= 30 ? bar.top - 4 : 26">{{ number(bar.value) }}</span>
+    }
+  </div>
+  @if (hasDates() && span() > 0) {
+    <div class="interval" role="group" [attr.aria-label]="text('chooseInterval')">
+      <div class="interval-header">
+        <div>
+          <strong>{{ text('chooseInterval') }}</strong>
+          <span class="interval-dates">
+            <time [attr.datetime]="dateKey(rangeStart())">{{ formatDay(rangeStart()) }}</time> –
+            <time [attr.datetime]="dateKey(rangeEnd())">{{ formatDay(rangeEnd()) }}</time>
+          </span>
+        </div>
+        <button class="interval-action" type="button" [disabled]="!hasRangeSelection()" (click)="applyRange()">{{ text('showInterval') }}</button>
+      </div>
+      <div class="interval-slider" dir="ltr" (pointerdown)="startRangeDrag($event, rail, fromInput, toInput)"
+        (pointermove)="dragRange($event, rail, fromInput, toInput)" (lostpointercapture)="stopRangeDrag($event)">
+        <span #rail class="interval-rail" aria-hidden="true">
+          <span class="interval-fill" [style.left.%]="rangeStart() / span() * 100" [style.right.%]="(1 - rangeEnd() / span()) * 100"></span>
+        </span>
+        <input #fromInput type="range" name="intervalFrom" min="0" [max]="span()" [value]="rangeStart()"
+          [attr.aria-label]="text('intervalStart')" [attr.aria-valuetext]="formatDay(rangeStart())" (input)="setRangeFromInput($event, 'from')" />
+        <input #toInput type="range" name="intervalTo" min="0" [max]="span()" [value]="rangeEnd()"
+          [attr.aria-label]="text('intervalEnd')" [attr.aria-valuetext]="formatDay(rangeEnd())" (input)="setRangeFromInput($event, 'to')" />
+      </div>
+    </div>
+  }
+</div>
+@if (!hasDates()) {
+  <p class="empty" role="status">{{ text('noDailyData') }}</p>
+}

@@ -11,3 +11,4 @@ export * from './server-notifications/server-notifications.service';
 export * from './font-scale/font-scale.service';
 export * from './evidence/evidence.service';
 export * from './recording-upload/recording-upload.service';
+export * from './site-theme.service';

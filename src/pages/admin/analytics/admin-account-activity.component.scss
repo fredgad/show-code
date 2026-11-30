@@ -1,0 +1,10 @@
+.heading h2 { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.activity-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+td time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.more { margin-top: 10px; }
+.event-status { margin-top: 10px; }
+
+@media (max-width: 540px) {
+  .activity-metrics { grid-template-columns: 1fr; }
+}

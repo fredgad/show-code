@@ -1,0 +1,116 @@
+<div class="transfer-intro">
+  <h2 id="how-title">{{ copy.title }}</h2>
+  <p class="transfer-description">{{ copy.text }}</p>
+</div>
+
+<figure
+  #stage
+  id="transfer-stage"
+  class="transfer-stage"
+  [attr.aria-label]="copy.demoLabel"
+  [class.offline]="connection() === 'offline'"
+  [class.recording]="started()"
+  [class.paused]="!running()"
+>
+  <div class="transfer-scene">
+    <div class="station source">
+      <span class="signal" aria-hidden="true">
+        <svg class="signal-on" viewBox="0 0 24 24">
+          <path class="wifi-wave" style="--wave-delay: .36s" d="M2 8a16 16 0 0 1 20 0" />
+          <path class="wifi-wave" style="--wave-delay: .18s" d="M5.5 11.5a10 10 0 0 1 13 0" />
+          <path class="wifi-wave" d="M9 15a4.7 4.7 0 0 1 6 0" />
+          <path d="M12 19h.01" />
+        </svg>
+        <svg class="signal-off" viewBox="0 0 24 24">
+          <path d="m3 3 18 18M2 8a16 16 0 0 1 4-2m5-1a16 16 0 0 1 11 3M5.5 11.5a10 10 0 0 1 4-2m6.5.5 2.5 1.5M9 15a4.7 4.7 0 0 1 6 0M12 19h.01" />
+        </svg>
+      </span>
+      <div class="phone" aria-hidden="true">
+        <div class="phone-screen">
+          <div #queue class="queue" [class.focusing]="focusing()">
+            @for (frame of frames(); track frame) {
+              <span class="thumbnail" [style.--frame]="frame % spriteFrames" [style.--depth]="queueDepths[$count - $index - 1]"></span>
+            }
+          </div>
+          <div class="phone-controls">
+            <div class="source-state">
+              @if (connection() === 'offline') {
+                <span>{{ copy.offline }}</span>
+                <span>{{ copy.waiting }}</span>
+              } @else {
+                <span>{{ copy.online }}</span>
+              }
+            </div>
+            <span class="phone-record">
+              <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor" /></svg>
+            </span>
+          </div>
+        </div>
+      </div>
+      <span class="visually-hidden" role="status">
+        @switch (connection()) {
+          @case ('offline') { {{ copy.offline }}. {{ copy.waiting }} }
+          @case ('restored') { {{ copy.restored }} }
+          @default { {{ copy.online }} }
+        }
+      </span>
+    </div>
+
+    <span class="wire" aria-hidden="true"></span>
+    <div class="station destination">
+      <!--
+      <div #folder class="folder">
+        <span class="drawer">
+          <span class="folder-title">{{ copy.serverLabel }}</span>
+          <span class="encoder-flow" aria-hidden="true"></span>
+        </span>
+      </div>
+      -->
+      <div #receiver class="receiver">
+        <span #receiverSlot class="receiver-slot" aria-hidden="true"></span>
+        <div class="receiver-face">
+          <span #receiverLights class="receiver-lights" aria-hidden="true"></span>
+          <span class="receiver-title">{{ copy.serverLabel }}</span>
+          <span class="encoder-flow" aria-hidden="true"></span>
+        </div>
+      </div>
+      <span class="station-status encoder">{{ copy.encoder }}</span>
+      <span class="visually-hidden archive-state" role="status">
+        @if (receipt() === 'backlog') { {{ copy.backlogReceived }} }
+        @if (receipt() === 'part') { {{ copy.received }} }
+      </span>
+    </div>
+  </div>
+
+  <div class="deliveries" aria-hidden="true">
+    @for (flight of flights(); track flight.frame) {
+      <span
+        #delivery
+        class="thumbnail delivery"
+        [style.--frame]="flight.frame % spriteFrames"
+        [style.z-index]="$count - $index"
+        [style.left.px]="flight.left"
+        [style.top.px]="flight.top"
+        [style.width.px]="flight.width"
+        [style.height.px]="flight.height"
+      ></span>
+    }
+  </div>
+
+  <button
+    class="film-toggle"
+    type="button"
+    aria-controls="transfer-stage"
+    [attr.aria-label]="playbackLabel"
+    [attr.title]="playbackLabel"
+    (click)="togglePlayback()"
+  >
+    @if (reducedMotion()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7zM19 5v14" /></svg>
+    } @else if (playRequested()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" /></svg>
+    } @else {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z" /></svg>
+    }
+  </button>
+</figure>

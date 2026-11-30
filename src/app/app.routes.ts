@@ -1,7 +1,5 @@
 import { Route } from '@angular/router';
 import { ProfileOverviewComponent } from '@pages';
-import { NotificationSettingsComponent } from '@widgets/notification-settings';
-import { AccountSettingsComponent } from '@widgets/account-settings';
 import { AuthGuard, pendingChangesGuard } from '@shared/guards';
 
 export const appRoutes: Route[] = [
@@ -63,8 +61,11 @@ export const appRoutes: Route[] = [
       { path: 'requests', pathMatch: 'full', redirectTo: '/profile/trusted-people?requests=incoming' },
       { path: 'requests/incoming', pathMatch: 'full', redirectTo: '/profile/trusted-people?requests=incoming' },
       { path: 'requests/outgoing', pathMatch: 'full', redirectTo: '/profile/trusted-people?requests=outgoing' },
-      { path: 'notification-settings', component: NotificationSettingsComponent },
-      { path: 'account-settings', component: AccountSettingsComponent },
+      { path: 'notification-settings', pathMatch: 'full', redirectTo: 'account-settings' },
+      {
+        path: 'account-settings',
+        loadChildren: () => import('../pages/settings/settings.routes').then(module => module.settingsRoutes)
+      },
       {
         path: 'billing',
         loadComponent: () => import('../pages/profile/billing/billing.component').then(x => x.BillingComponent)
@@ -72,11 +73,7 @@ export const appRoutes: Route[] = [
     ],
     canActivate: [AuthGuard]
   },
-  {
-    path: 'settings',
-    loadComponent: () => import('@pages').then(x => x.SettingsComponent),
-    canActivate: [AuthGuard]
-  },
+  { path: 'settings', pathMatch: 'full', redirectTo: '/profile/account-settings' },
   {
     path: 'trusted-profile/:keyId',
     loadComponent: () => import('../pages/trusted-profile').then(x => x.TrustedProfileComponent),

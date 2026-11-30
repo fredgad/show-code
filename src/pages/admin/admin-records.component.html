@@ -1,10 +1,12 @@
-<section class="results" aria-labelledby="admin-title" [attr.aria-busy]="busy()">
-  <header class="page-header">
-    <h1 id="admin-title">{{ text(section) }}</h1>
-    @if (section === 'payments') {
-      <a class="button secondary" routerLink="/admin/payments/access">{{ text('manageAccess') }}</a>
-    }
-  </header>
+<section class="results" [attr.aria-labelledby]="section === 'users' ? 'admin-users-title' : 'admin-title'" [attr.aria-busy]="busy()">
+  @if (section !== 'users') {
+    <header class="page-header">
+      <h1 id="admin-title">{{ text(section) }}</h1>
+      @if (section === 'payments') {
+        <a class="button secondary" routerLink="/admin/payments/access">{{ text('manageAccess') }}</a>
+      }
+    </header>
+  }
 
   <form class="filters panel" (ngSubmit)="applyFilters()">
     @switch (section) {
@@ -26,6 +28,26 @@
             }
           </select>
         </label>
+        <div class="date-filters">
+          <fieldset class="date-range">
+            <legend>{{ text('registrationDate') }}</legend>
+            <label>{{ text('dateFrom') }}
+              <input type="date" name="registeredFrom" [(ngModel)]="registeredFrom" [attr.max]="registeredTo || null" />
+            </label>
+            <label>{{ text('dateTo') }}
+              <input type="date" name="registeredTo" [(ngModel)]="registeredTo" [attr.min]="registeredFrom || null" />
+            </label>
+          </fieldset>
+          <fieldset class="date-range">
+            <legend>{{ text('purchaseDate') }}</legend>
+            <label>{{ text('dateFrom') }}
+              <input type="date" name="purchasedFrom" [(ngModel)]="purchasedFrom" [attr.max]="purchasedTo || null" />
+            </label>
+            <label>{{ text('dateTo') }}
+              <input type="date" name="purchasedTo" [(ngModel)]="purchasedTo" [attr.min]="purchasedFrom || null" />
+            </label>
+          </fieldset>
+        </div>
       }
       @case ('payments') {
         <label>{{ text('source') }}
@@ -71,7 +93,7 @@
         <tbody>
           @for (user of users(); track user.id) {
             <tr>
-              <td><a [routerLink]="['/admin/payments/access', user.id]">{{ user.username }}</a><small>{{ user.email }}</small></td>
+              <td><a [routerLink]="['/admin/users', user.id]" queryParamsHandling="preserve">{{ user.username }}</a><small>{{ user.email }}</small></td>
               <td>{{ user.keyId }}</td>
               <td><span class="badge" [class.emphasis]="user.planCode !== 'free'">{{ plans[user.planCode] }}</span></td>
               <td>

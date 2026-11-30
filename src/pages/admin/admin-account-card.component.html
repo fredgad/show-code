@@ -1,0 +1,39 @@
+<section class="report" aria-labelledby="admin-account-title" [attr.aria-busy]="busy()">
+  <a class="back" [routerLink]="back().route" [queryParams]="back().params"><span aria-hidden="true">←</span> {{ text(back().label) }}</a>
+  <header class="identity">
+    <h1 id="admin-account-title">{{ account()?.account?.username || text('userCard') }}</h1>
+    @if (account()?.account; as owner) {
+      <p>{{ owner.email }} · {{ owner.keyId }}</p>
+    }
+  </header>
+
+  <nav aria-labelledby="admin-account-title">
+    <a [routerLink]="['/admin/users', ownerId(), 'access']" queryParamsHandling="preserve"
+      [class.selected]="tab() === 'access'" [attr.aria-current]="tab() === 'access' ? 'page' : null">{{ text('accessAndPurchases') }}</a>
+    @if (canViewActivity()) {
+      <a [routerLink]="['/admin/users', ownerId(), 'activity']" queryParamsHandling="preserve"
+        [class.selected]="tab() === 'activity'" [attr.aria-current]="tab() === 'activity' ? 'page' : null">{{ text('activity') }}</a>
+    }
+  </nav>
+
+  @if (tab() === 'activity' && !canViewActivity()) {
+    <p class="panel notice" role="alert">{{ text('adminForbidden') }}</p>
+  } @else if (busy()) {
+    <p class="panel note" role="status">{{ text('loading') }}</p>
+  } @else if (error()) {
+    <div class="panel">
+      <p class="notice" role="alert">{{ text(error() ?? 'error') }}</p>
+      <button type="button" class="refresh" (click)="reload()">{{ text('refresh') }}</button>
+    </div>
+  } @else {
+    @if (account(); as current) {
+      @for (owner of [ownerId()]; track owner) {
+        @if (tab() === 'access') {
+          <org-billing [adminSnapshot]="current" />
+        } @else {
+          <org-admin-account-activity [accountId]="owner" />
+        }
+      }
+    }
+  }
+</section>

@@ -84,6 +84,54 @@
 }
 .hash-actions span { color: var(--muted); font-size: calc(.82rem * var(--verify-scale)); }
 
+.verify-upload-chart {
+  margin: 0 .75rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  font-size: calc(.84rem * var(--verify-scale));
+
+  ol {
+    max-height: 18rem;
+    margin: 0;
+    padding: .3rem .6rem;
+    overflow: auto;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: max(3.6rem, 8ch) minmax(1rem, 1fr) max(3.8rem, 10ch);
+    gap: .5rem;
+    align-items: center;
+    padding: .35rem 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.verify-upload-chart-head {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .45rem .6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.verify-upload-bar {
+  height: .6em;
+  border-radius: 1rem;
+  background: var(--line);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ink);
+  }
+}
+
+.verify-upload-length { text-align: end; }
+
 @media (max-width: 31rem) {
   .verify-metadata { grid-template-columns: minmax(0, 1fr); gap: .72rem; }
 }

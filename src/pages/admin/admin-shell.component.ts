@@ -31,7 +31,15 @@ export class AdminShellComponent implements OnInit {
 
   readonly session = signal<AdminSession | null>(null);
   readonly state = signal<'loading' | 'loginRequired' | 'adminForbidden' | 'error'>('loading');
-  readonly pageAllowed = computed(() => this.session()?.permissions.users || /^\/admin\/(?:payments|audit)(?:[/?#]|$)/.test(this.url()));
+  readonly pageAllowed = computed(() => {
+    const permissions = this.session()?.permissions;
+    const url = this.url();
+    if (/^\/admin\/themes(?:[/?#]|$)/.test(url)) return permissions?.themes === true;
+    if (permissions?.users) return true;
+    if (!permissions?.billing) return false;
+    return /^\/admin\/(?:payments|audit)(?:[/?#]|$)/.test(url) ||
+      /^\/admin\/users\/[a-f\d]{24}(?:\/access)?(?:[?#]|$)/i.test(url);
+  });
 
   ngOnInit(): void {
     if (this.browser) this.load();

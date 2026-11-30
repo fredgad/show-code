@@ -2,7 +2,7 @@
   <div class="topbar">
     <div class="brand">
       <a class="brand-logo" routerLink="/" [attr.aria-label]="text(siteCopy.home)">
-        <img src="assets/images/e-stream-logotype.svg" alt="" width="32" height="30" />
+        <img [src]="siteTheme.logoPath()" alt="" width="32" height="30" />
         @if (layout === 'landing') { E-stream }
       </a>
       @switch (layout) {

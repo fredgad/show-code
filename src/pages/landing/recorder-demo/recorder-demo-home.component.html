@@ -6,7 +6,7 @@
   <section class="demo-sos">
     <p class="demo-sos-hint">{{ copy.holdSos }}</p>
     <div class="demo-sos-button">
-      <img class="demo-sos-mark" src="assets/images/e-stream-logotype.svg" alt="" />
+      <img class="demo-sos-mark" [src]="siteTheme.logoPath()" alt="" />
       <span class="demo-sos-label">
         <span class="demo-sos-icon">
           <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'warning' }"></ng-container>
@@ -47,5 +47,5 @@
   </div>
 </div>
 <footer class="demo-home-footer">
-  <img src="assets/images/e-stream-logotype.svg" alt="" />
+  <img [src]="siteTheme.logoPath()" alt="" />
 </footer>

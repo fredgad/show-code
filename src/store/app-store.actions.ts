@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { StoreUserIN, VideoDataI } from '@shared/interfaces';
+import { StoreUserIN, UserSettingsChanges, VideoDataI } from '@shared/interfaces';
 
 export const register = createAction('[App] Register', props<{ username: string; email: string; password: string }>());
 export const registerSuccess = createAction('[App] Register Success', props<{ token: string }>());
@@ -14,6 +14,7 @@ export const logout = createAction('[App] Logout');
 export const getUserData = createAction('[App] Get user data', (refresh = false) => ({ refresh }));
 export const getUserDataSuccess = createAction('[App] Get user data success', props<{ data: StoreUserIN }>());
 export const getUserDataFailure = createAction('[App] Get user data failure', props<{ error: string }>());
+export const applyUserSettings = createAction('[App] Apply user settings', props<{ changes: UserSettingsChanges }>());
 
 export const getTrustedUsersByKeyIds = createAction('[App] Get trusted users by keyIds', props<{ keyIds: string[] }>());
 export const getTrustedUsersByKeyIdsSuccess = createAction('[App] Get trusted users by keyIds success', props<{ data: StoreUserIN[] }>());

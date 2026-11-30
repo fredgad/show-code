@@ -8,6 +8,7 @@ import {
   getUserData,
   getUserDataFailure,
   getUserDataSuccess,
+  applyUserSettings,
   getTrustedUsersByKeyIdsSuccess,
   endStreamSuccess,
   startStreamFailure,
@@ -92,6 +93,8 @@ const appReducer = createReducer(
       keyId: null,
       deletionPasswordRequired: null,
       videoDeletionDelayMinutes: null,
+      videoAutoDeleteHours: null,
+      limits: null,
       preferences: null,
       outgoingReq: null,
       incomingReq: null,
@@ -120,6 +123,8 @@ const appReducer = createReducer(
         image: data?.image,
         deletionPasswordRequired: data.deletionPasswordRequired,
         videoDeletionDelayMinutes: data.videoDeletionDelayMinutes,
+        videoAutoDeleteHours: data.videoAutoDeleteHours,
+        limits: data.limits,
         preferences: data.preferences,
         outgoingReq: data?.outgoingReq,
         incomingReq: data?.incomingReq,
@@ -138,6 +143,15 @@ const appReducer = createReducer(
     auth: {
       ...state.auth,
       error: 'Failed to load user data'
+    }
+  })),
+
+  on(applyUserSettings, (state, { changes: { preferences, ...settings } }): StoreStateI => ({
+    ...state,
+    user: {
+      ...state.user,
+      ...settings,
+      preferences: preferences ? { ...state.user.preferences, ...preferences } : state.user.preferences
     }
   })),
 

@@ -8,15 +8,6 @@
   gap: clamp(.85rem, 2vw, 1.25rem);
 }
 
-h1 {
-  margin: 0 0 .2rem;
-  font-size: clamp(1.8rem, 4vw, 2.65rem);
-  font-weight: 750;
-  letter-spacing: -.05em;
-  line-height: 1.1;
-}
-
-h1,
 .identity-details,
 .key-block,
 .profile-fields > form,
@@ -173,7 +164,7 @@ form input:not([hidden]) {
 
 form input[aria-invalid='true'] { border-color: #a33f4b; }
 
-form input[readonly]:not([hidden]) {
+form input[readonly]:not([hidden], .password-idle) {
   background: #f1f2ee;
 }
 
@@ -301,7 +292,6 @@ details[open] summary .icon { transform: rotate(180deg); }
 .password-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
 .password-fields > div { display: flex; flex-direction: column; justify-content: end; }
 
-.recording-settings,
 .load-status {
   display: flex;
   align-items: center;
@@ -309,19 +299,6 @@ details[open] summary .icon { transform: rotate(180deg); }
   gap: .5rem 1rem;
   flex-wrap: wrap;
   margin: 0;
-}
-
-.recording-settings dt {
-  flex: 1 1 15rem;
-  font-size: .92rem;
-  font-weight: 630;
-}
-
-.recording-settings dd {
-  margin: 0;
-  color: var(--muted);
-  font-size: .9rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .sign-out {

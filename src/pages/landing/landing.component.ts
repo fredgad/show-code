@@ -16,11 +16,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SITE_LANGUAGES } from '@features/lang';
-import { AuthService, LangService } from '@shared/services';
+import { AuthService, LangService, SiteThemeService } from '@shared/services';
+import { SiteAnalyticsService } from '../../shared/services/site-analytics.service';
 import { HeaderComponent } from '@widgets/header';
 import { asapScheduler, observeOn } from 'rxjs';
 import { LANDING_COPY } from './landing.copy';
 import { PresentationDialogComponent } from './presentation-dialog.component';
+import { TransferDemoComponent } from './transfer-demo/transfer-demo.component';
 import { RecorderDemoHomeComponent } from './recorder-demo/recorder-demo-home.component';
 import { RECORDER_DEMO_COPY } from './recorder-demo/recorder-demo.copy';
 import { RecorderDemoScene, bindRecorderDemo } from './recorder-demo/recorder-demo.timeline';
@@ -33,7 +35,8 @@ import { RecorderDemoScene, bindRecorderDemo } from './recorder-demo/recorder-de
     RouterLink,
     HeaderComponent,
     PresentationDialogComponent,
-    RecorderDemoHomeComponent
+    RecorderDemoHomeComponent,
+    TransferDemoComponent
   ],
   templateUrl: './landing.component.html',
   styleUrls: ['./landing.component.scss', './landing-sections.scss', './landing-hero.scss', './landing-recorder.scss'],
@@ -48,8 +51,10 @@ export class LandingComponent {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly zone = inject(NgZone);
+  private readonly analytics = inject(SiteAnalyticsService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly recordingSeconds = signal(0);
-  private refreshFilm?: () => void;
+  private refreshDemo?: (retryFilm?: boolean) => void;
 
   @ViewChild('heroFilm') private heroFilm!: ElementRef<HTMLVideoElement>;
   @ViewChild('recorderFrame') private recorderFrame!: ElementRef<HTMLCanvasElement>;
@@ -58,16 +63,26 @@ export class LandingComponent {
   @ViewChild('presentationTrigger') private presentationTrigger!: ElementRef<HTMLButtonElement>;
 
   public readonly auth = inject(AuthService);
+  public readonly siteTheme = inject(SiteThemeService);
   public readonly lang = this.langService.getLang$i;
   public readonly copy = computed(() => LANDING_COPY[this.lang()]);
   public readonly expandedFaq = signal<number | null>(null);
   public readonly filmVisible = signal(false);
-  public readonly filmPlaying = signal(false);
-  public readonly filmAllowed = signal(false);
-  public readonly filmPaused = signal(false);
-  public readonly recorderIntroDone = signal(false);
+  public readonly demoReady = signal(false);
+  public readonly demoPlaying = signal(false);
+  public readonly demoMotionAllowed = signal(false);
+  public readonly demoPaused = signal(false);
+  public readonly demoAction = computed(() => {
+    const { play, pause, resume } = this.copy().hero;
+    if (!this.demoMotionAllowed()) return play;
+    return this.demoPaused() ? resume : pause;
+  });
   public readonly recorderDemoCopy = computed(() => RECORDER_DEMO_COPY[this.lang()]);
-  public readonly recorderDemoScene = signal<RecorderDemoScene>('emergency');
+  public readonly recorderDemoScene = signal<RecorderDemoScene>('locked');
+  public readonly recorderEmergency = computed(() => {
+    const scene = this.recorderDemoScene();
+    return scene === 'locked' || scene === 'emergency';
+  });
   public readonly recorderPreparing = computed(() => {
     const scene = this.recorderDemoScene();
     return scene === 'verifiable-home' || scene === 'verifiable-loading';
@@ -82,7 +97,6 @@ export class LandingComponent {
 
   public readonly languageTag = computed(() => SITE_LANGUAGES.find(language => language.id === this.lang())?.tag ?? 'en');
   public readonly articleUrl = computed(() => `https://soyuz.app/read/e-stream?lang=${this.languageTag()}`);
-  public readonly stepIcons = ['record', 'cloud', 'shield'];
 
   constructor() {
     const previousTitle = this.title.getTitle();
@@ -91,16 +105,6 @@ export class LandingComponent {
       this.title.setTitle(this.copy().title);
       this.meta.updateTag({ name: 'description', content: this.copy().description });
     });
-    effect(onCleanup => {
-      if (!this.recorderIntroDone() || !this.filmPlaying() || !this.filmAllowed() || this.recorderPreparing()) {
-        return;
-      }
-      const clock = this.zone.runOutsideAngular(() =>
-        window.setInterval(() => this.zone.run(() => this.recordingSeconds.update(seconds => seconds + 1)), 1000)
-      );
-      onCleanup(() => window.clearInterval(clock));
-    });
-
     this.destroyRef.onDestroy(() => {
       this.title.setTitle(previousTitle);
       if (previousDescription === undefined) {
@@ -112,18 +116,11 @@ export class LandingComponent {
 
     afterNextRender(() => {
       const film = this.heroFilm.nativeElement;
-      this.bindRecorderPreview(film, this.recorderFrame.nativeElement);
-      const dispose = this.zone.runOutsideAngular(() =>
-        bindRecorderDemo(film, this.recorderShowcase.nativeElement, scene => {
-          this.zone.run(() => {
-            this.recorderDemoScene.set(scene);
-            this.recordingSeconds.set(0);
-            this.recorderIntroDone.set(scene !== 'emergency');
-          });
-        })
-      );
-      this.destroyRef.onDestroy(dispose);
-      this.bindFilmPlayback(film);
+      const canvas = this.recorderFrame.nativeElement;
+      this.bindRecorderPreview(film, canvas);
+      this.bindDemoPlayback(film, canvas, this.recorderShowcase.nativeElement);
+      const stopTracking = this.zone.runOutsideAngular(() => this.analytics.trackLanding(this.host.nativeElement));
+      this.destroyRef.onDestroy(stopTracking);
       this.route.fragment.pipe(observeOn(asapScheduler), takeUntilDestroyed(this.destroyRef)).subscribe(fragment => {
         if (fragment === 'presentation') {
           const trigger = this.presentationTrigger.nativeElement;
@@ -139,9 +136,9 @@ export class LandingComponent {
     return this.location.prepareExternalUrl(this.router.serializeUrl(url));
   }
 
-  public toggleFilm(): void {
-    this.filmPaused.update(paused => !paused);
-    this.refreshFilm?.();
+  public toggleDemo(): void {
+    this.demoPaused.update(paused => this.demoMotionAllowed() && !paused);
+    this.refreshDemo?.(true);
   }
 
   public toggleFaq(index: number): void {
@@ -182,7 +179,7 @@ export class LandingComponent {
         frameId = undefined;
       }
     };
-    const showPoster = () => {
+    const showPlaceholder = () => {
       stop();
       canvas.hidden = true;
     };
@@ -190,47 +187,84 @@ export class LandingComponent {
     this.zone.runOutsideAngular(() => {
       film.addEventListener('playing', start);
       film.addEventListener('pause', stop);
-      film.addEventListener('error', showPoster);
+      film.addEventListener('error', showPlaceholder);
     });
     this.destroyRef.onDestroy(() => {
       stop();
       film.removeEventListener('playing', start);
       film.removeEventListener('pause', stop);
-      film.removeEventListener('error', showPoster);
+      film.removeEventListener('error', showPlaceholder);
     });
   }
 
-  private bindFilmPlayback(film: HTMLVideoElement): void {
+  private bindDemoPlayback(film: HTMLVideoElement, canvas: HTMLCanvasElement, showcase: HTMLElement): void {
     const doc = film.ownerDocument;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean } }).connection;
     const supportsObserver = 'IntersectionObserver' in window;
     let inView = !supportsObserver;
+    let pageActive = true;
+    let playbackRejected = false;
+    let motionOptIn = false;
+    const setDemoPlaying = bindRecorderDemo(showcase, (scene, seconds) => {
+      this.zone.run(() => {
+        this.recorderDemoScene.set(scene);
+        this.recordingSeconds.set(seconds);
+      });
+    });
+    film.defaultMuted = true;
     film.muted = true;
+    film.playsInline = true;
 
-    const refresh = () => {
-      const allowed = !reducedMotion.matches && !connection?.saveData;
-      this.filmAllowed.set(allowed);
-
-      if (!allowed) {
-        this.recorderIntroDone.set(true);
+    const refresh = (retryFilm = false) => {
+      if (retryFilm && reducedMotion.matches && !this.demoMotionAllowed()) {
+        motionOptIn = true;
       }
-      if (!allowed || !inView || doc.hidden || this.filmPaused() || film.error) {
+      const motionAllowed = !reducedMotion.matches || motionOptIn;
+      const playing = motionAllowed && pageActive && inView && !doc.hidden && !this.demoPaused();
+      const posterOnly = !motionAllowed || connection?.saveData === true;
+      this.zone.run(() => {
+        this.demoMotionAllowed.set(motionAllowed);
+        this.demoPlaying.set(playing);
+        if (posterOnly) this.filmVisible.set(false);
+      });
+      this.zone.runOutsideAngular(() => setDemoPlaying(playing));
+
+      if (posterOnly) canvas.hidden = true;
+      if (posterOnly || !playing) {
         film.pause();
         return;
       }
 
+      if (film.error) {
+        if (!retryFilm) return;
+        film.load();
+      }
+
       if (!film.hasAttribute('src')) {
+        film.preload = 'auto';
         film.src = 'assets/landing/moment.mp4';
       }
 
-      if (film.paused) {
+      if (retryFilm) playbackRejected = false;
+      if (film.paused && !playbackRejected) {
         void film.play().catch((error: DOMException) => {
-          if (error.name !== 'AbortError') {
-            this.recorderIntroDone.set(true);
-          }
+          playbackRejected = error.name !== 'AbortError';
         });
       }
+    };
+    const refreshVisibility = () => refresh();
+    const onMotionPreferenceChange = () => {
+      motionOptIn = false;
+      refresh();
+    };
+    const onPageHide = () => {
+      pageActive = false;
+      refresh();
+    };
+    const onPageShow = () => {
+      pageActive = true;
+      refresh();
     };
 
     const observer = supportsObserver
@@ -243,18 +277,26 @@ export class LandingComponent {
         )
       : undefined;
 
-    observer?.observe(film);
-    doc.addEventListener('visibilitychange', refresh);
-    reducedMotion.addEventListener('change', refresh);
-    connection?.addEventListener('change', refresh);
-    this.refreshFilm = refresh;
+    observer?.observe(showcase);
+    doc.addEventListener('visibilitychange', refreshVisibility);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+    reducedMotion.addEventListener('change', onMotionPreferenceChange);
+    connection?.addEventListener('change', refreshVisibility);
+    film.addEventListener('canplay', refreshVisibility);
+    this.refreshDemo = refresh;
     refresh();
+    this.zone.run(() => this.demoReady.set(true));
 
     this.destroyRef.onDestroy(() => {
+      setDemoPlaying(false);
       observer?.disconnect();
-      doc.removeEventListener('visibilitychange', refresh);
-      reducedMotion.removeEventListener('change', refresh);
-      connection?.removeEventListener('change', refresh);
+      doc.removeEventListener('visibilitychange', refreshVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+      reducedMotion.removeEventListener('change', onMotionPreferenceChange);
+      connection?.removeEventListener('change', refreshVisibility);
+      film.removeEventListener('canplay', refreshVisibility);
       film.pause();
     });
   }

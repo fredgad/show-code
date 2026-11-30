@@ -1,28 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockBuilder } from 'ng-mocks';
-import { LangService } from '@shared/services';
-import { AccountSettingsComponent } from '@widgets/account-settings';
-import { HeaderComponent } from '@widgets/header';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { SettingsComponent } from './settings.component';
 
 describe('SettingsComponent', () => {
-  let fixture: ComponentFixture<SettingsComponent>;
-  let component: SettingsComponent;
-
-  beforeEach(() => MockBuilder(SettingsComponent)
-    .keep(LangService)
-    .mock(HeaderComponent)
-    .mock(AccountSettingsComponent)
-  );
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SettingsComponent);
-    component = fixture.componentInstance;
-
+  it('opens the four settings sections in the same order as the app', () => {
+    TestBed.configureTestingModule({ imports: [SettingsComponent], providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(SettingsComponent);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const links: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('.sections a');
+    expect(Array.from(links, link => link.getAttribute('href'))).toEqual([
+      '/profile', '/recording', '/permissions', '/emergency-launch'
+    ]);
   });
 });

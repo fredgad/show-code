@@ -1,0 +1,35 @@
+.report { display: grid; gap: 16px; min-width: 0; }
+.heading, .filters { align-items: center; display: flex; flex-wrap: wrap; gap: 12px 22px; }
+.heading { justify-content: space-between; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.45rem); letter-spacing: -.035em; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 14px; }
+.panel { background: #fff; border: 1px solid #dbe4f1; border-radius: 12px; min-width: 0; padding: clamp(12px, 2.5vw, 20px); }
+.filters label { align-items: center; color: #435677; display: flex; flex-wrap: wrap; font-size: .9rem; gap: 8px; }
+.filters select, .refresh { background: white; border: 1px solid #abbbd0; border-radius: 7px; color: #24477e; font: inherit; min-height: 40px; padding: 7px 11px; }
+.refresh { cursor: pointer; }
+.refresh:disabled { cursor: default; opacity: .6; }
+.report :focus-visible { outline: 2px solid #3262b0; outline-offset: 2px; }
+.metrics, .breakdowns { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+.metrics dt { color: #526783; font-size: .875rem; }
+.metrics dd { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 680; line-height: 1.2; margin: 6px 0 0; }
+.metrics small, .counts small { color: #526783; font-size: .8rem; font-weight: 500; margin-left: 3px; }
+.breakdowns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chart { border-bottom: 1px solid #dbe4f1; display: grid; gap: clamp(2px, 1vw, 8px); grid-template-columns: repeat(var(--day-count), minmax(0, 1fr)); height: 116px; }
+.day { align-items: end; display: flex; justify-content: center; }
+.bar { background: #3d68b4; border-radius: 5px 5px 0 0; max-width: 46px; width: 100%; }
+.chart-dates { color: #526783; display: flex; font-size: .8rem; justify-content: space-between; margin-top: 6px; }
+.counts { margin: 0; }
+.counts div { align-items: baseline; border-top: 1px solid #e5ebf4; display: flex; gap: 12px; justify-content: space-between; padding: 8px 0; }
+.counts dd { font-variant-numeric: tabular-nums; margin: 0; white-space: nowrap; }
+.section-table { overflow-x: auto; }
+table { border-collapse: collapse; text-align: start; width: 100%; }
+td, th { border-top: 1px solid #e5ebf4; font-size: .9rem; padding: 8px; text-align: start; }
+thead th { color: #526783; }
+tbody th { font-weight: 500; }
+.note, .notice { color: #526783; margin: 0; }
+.section-table + .note { font-size: .8rem; margin-top: 10px; }
+.notice { color: #8a2834; }
+
+@media (max-width: 680px) {
+  .metrics, .breakdowns { grid-template-columns: 1fr; }
+}

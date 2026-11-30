@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { SiteLanguageSelectComponent } from '@features/lang';
 import { LangTextI } from '@shared/interfaces';
-import { AuthService, FontScaleService, LangService } from '@shared/services';
+import { AuthService, FontScaleService, LangService, SiteThemeService } from '@shared/services';
 import { filter, map, tap } from 'rxjs';
 import { PROFILE_NAVIGATION } from '../../../pages/profile/profile-navigation';
 import { PROFILE_TEXT } from '../../../pages/profile/profile.text';
@@ -32,6 +32,7 @@ export class HeaderComponent {
   private readonly language = inject(LangService);
   private readonly auth = inject(AuthService);
   private readonly fontScale = inject(FontScaleService);
+  readonly siteTheme = inject(SiteThemeService);
 
   @Input() layout: 'page' | 'landing' | 'profile' | 'admin' = 'page';
   @Input() title: string | null = null;

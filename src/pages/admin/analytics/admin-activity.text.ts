@@ -1,0 +1,38 @@
+import type { LangTextI } from '@shared/interfaces';
+
+const label = (ENG: string, RUS: string, ESP: string, EST: string, ARM: string): LangTextI => ({ ENG, RUS, ESP, EST, ARM });
+
+export const adminActivityText = {
+  table: label('Table', 'Таблица', 'Tabla', 'Tabel', 'Աղյուսակ'),
+  activity: label('Activity', 'Активность', 'Actividad', 'Tegevus', 'Ակտիվություն'),
+  userCard: label('User account', 'Карточка пользователя', 'Cuenta de usuario', 'Kasutajakonto', 'Օգտատիրոջ հաշիվ'),
+  accessAndPurchases: label('Access and purchases', 'Доступ и покупки', 'Acceso y compras', 'Ligipääs ja ostud', 'Հասանելիություն և գնումներ'),
+  backToUsers: label('Back to users', 'К пользователям', 'Volver a usuarios', 'Tagasi kasutajate juurde', 'Դեպի օգտատերեր'),
+  accountActivity: label('Account activity', 'Активность аккаунта', 'Actividad de la cuenta', 'Konto tegevus', 'Հաշվի ակտիվություն'),
+  backToAppAnalytics: label('Back to app analytics', 'К аналитике приложения', 'Volver a la analítica de la app', 'Tagasi rakenduse analüütikasse', 'Դեպի հավելվածի վերլուծություն'),
+  totalOpens: label('All-time opens', 'Открытия за всё время', 'Aperturas en todo el período', 'Avamised kogu perioodil', 'Բացումներ ամբողջ ժամանակահատվածում'),
+  activityByDay: label('Activity by day', 'Активность по дням', 'Actividad por día', 'Tegevus päevade kaupa', 'Ակտիվությունն ըստ օրերի'),
+  registrationAnalytics: label('Registrations', 'Регистрации', 'Registros', 'Registreerumised', 'Գրանցումներ'),
+  registrationsByDay: label('Registrations by day', 'Регистрации по дням', 'Registros por día', 'Registreerumised päevade kaupa', 'Գրանցումներն ըստ օրերի'),
+  registrationsToDate: label('Cumulative registrations', 'Регистрации накопительно', 'Registros acumulados', 'Registreerumised kokku', 'Գրանցումների կուտակային թիվը'),
+  registrationsInPeriod: label('New accounts in this period', 'Новые аккаунты за период', 'Cuentas nuevas en este período', 'Uued kontod perioodil', 'Նոր հաշիվները ժամանակահատվածում'),
+  accountsByEnd: label('Accounts at end of period', 'Аккаунтов к концу периода', 'Cuentas al final del período', 'Kontosid perioodi lõpus', 'Հաշիվները ժամանակահատվածի ավարտին'),
+  perDay: label('Per day', 'За день', 'Por día', 'Päevas', 'Օրական'),
+  cumulative: label('Cumulative', 'Накопительно', 'Acumulado', 'Kumulatiivne', 'Կուտակային'),
+  customDates: label('Choose dates', 'Выбрать даты', 'Elegir fechas', 'Vali kuupäevad', 'Ընտրել ամսաթվերը'),
+  dateFrom: label('From', 'С', 'Desde', 'Alates', 'Սկսած'),
+  dateTo: label('To', 'По', 'Hasta', 'Kuni', 'Մինչև'),
+  chooseDay: label('Select a day', 'Выбрать день', 'Seleccionar un día', 'Vali päev', 'Ընտրել օրը'),
+  chooseInterval: label('Select an interval', 'Выбрать интервал', 'Seleccionar un intervalo', 'Vali ajavahemik', 'Ընտրել միջակայքը'),
+  intervalStart: label('Interval start', 'Начало интервала', 'Inicio del intervalo', 'Ajavahemiku algus', 'Միջակայքի սկիզբը'),
+  intervalEnd: label('Interval end', 'Конец интервала', 'Fin del intervalo', 'Ajavahemiku lõpp', 'Միջակայքի ավարտը'),
+  showInterval: label('Show interval', 'Показать интервал', 'Mostrar intervalo', 'Kuva ajavahemik', 'Ցույց տալ միջակայքը'),
+  dayEvents: label('Events on', 'События за', 'Eventos del', 'Sündmused kuupäeval', 'Իրադարձությունները՝'),
+  noDailyData: label('No data for this period.', 'За этот период данных нет.', 'No hay datos para este período.', 'Selle perioodi kohta andmed puuduvad.', 'Այս ժամանակահատվածի տվյալներ չկան։'),
+  noDayEvents: label('There was no activity on this day.', 'В этот день активности не было.', 'No hubo actividad este día.', 'Sel päeval tegevust ei olnud.', 'Այս օրը ակտիվություն չի եղել։'),
+  timeUtc: label('Time (UTC)', 'Время (UTC)', 'Hora (UTC)', 'Aeg (UTC)', 'Ժամը (UTC)'),
+  event: label('Event', 'Событие', 'Evento', 'Sündmus', 'Իրադարձություն'),
+  method: label('Platform or recording method', 'Платформа или способ записи', 'Plataforma o modo de grabación', 'Platvorm või salvestusviis', 'Հարթակը կամ ձայնագրման եղանակը'),
+  openedApp: label('App opened', 'Открытие приложения', 'Apertura de la app', 'Rakenduse avamine', 'Հավելվածի բացում'),
+  recording: label('Recording', 'Запись', 'Grabación', 'Salvestis', 'Ձայնագրություն'),
+};

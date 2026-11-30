@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input, TemplateRef } from '@angular/core';
+import { SiteThemeService } from '@shared/services';
 import { RecorderDemoCopy } from './recorder-demo.copy';
 
 @Component({
@@ -11,6 +12,8 @@ import { RecorderDemoCopy } from './recorder-demo.copy';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RecorderDemoHomeComponent {
+  readonly siteTheme = inject(SiteThemeService);
+
   @Input({ required: true }) public copy!: RecorderDemoCopy;
   @Input({ required: true }) public icon!: TemplateRef<{ $implicit: string }>;
 

@@ -6,7 +6,11 @@ h1 { font-size: clamp(1.75rem, 4vw, 2.45rem); letter-spacing: -.035em; line-heig
 .filters label { color: #465a76; display: grid; flex: 0 1 190px; font-size: .875rem; font-weight: 600; gap: 6px; min-width: 0; }
 .filters .query { flex: 1 1 260px; }
 .filters .check { align-items: center; display: flex; flex: 0 1 auto; min-height: 42px; }
-input[type='search'], select { background: #fff; border: 1px solid #abbbd0; border-radius: 7px; color: #162941; font: inherit; min-height: 42px; min-width: 0; padding: 7px 10px; }
+.date-filters { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 12px 14px; min-width: 0; }
+.date-range { border: 1px solid #dbe4f1; border-radius: 8px; display: grid; flex: 1 1 270px; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; min-width: 0; padding: 6px 10px 10px; }
+.date-range legend { color: #3e5270; font-size: .875rem; font-weight: 650; padding: 0 4px; }
+input[type='search'], input[type='date'], select { background: #fff; border: 1px solid #abbbd0; border-radius: 7px; color: #162941; font: inherit; min-height: 42px; min-width: 0; padding: 7px 10px; }
+.date-range input { box-sizing: border-box; width: 100%; }
 .button { background: #244c98; border: 1px solid transparent; border-radius: 7px; color: #fff; cursor: pointer; display: inline-flex; font: inherit; font-weight: 630; align-items: center; min-height: 42px; padding: 8px 13px; text-decoration: none; width: fit-content; }
 .button.secondary { background: #fff; border-color: #bbcbe3; color: #24477e; }
 .button:disabled { cursor: default; opacity: .6; }

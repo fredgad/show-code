@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, finalize, forkJoin, map, of, shareReplay, tap } from 'rxjs';
 import { NotificationService } from '../notification/notification.service';
-import { AuthI, RegisterI, TokenI, StoreUserIN, TrustedUserPreview, VideoDataI } from '../../interfaces';
+import { AuthI, RecordingSettingsUpdate, RegisterI, SosLocationMode, StoreUserIN, TokenI, TrustedUserPreview, UserRecordingSettings, VideoDataI } from '../../interfaces';
 import { LocalStorageService } from '../local-storage/local-storage.service';
 import { Router } from '@angular/router';
 import { APP_API_URL } from '../../constants';
@@ -157,8 +157,8 @@ export class AuthService {
     );
   }
 
-  public changeEmail(newEmail: string): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.baseUrl}/api/user/changeEmail`, { newEmail }).pipe(
+  public changeEmail(newEmail: string, currentPassword: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/api/user/changeEmail`, { newEmail, currentPassword }).pipe(
       catchError(error => {
         throw error;
       })
@@ -187,6 +187,22 @@ export class AuthService {
 
   public updateLanguage(lang: string): Observable<{ message: string; lang: string }> {
     return this.http.post<{ message: string; lang: string }>(`${this.baseUrl}/api/user/lang`, { lang });
+  }
+
+  public updateRecordingSettings(update: RecordingSettingsUpdate): Observable<UserRecordingSettings> {
+    return this.http.post<{ settings: UserRecordingSettings }>(`${this.baseUrl}/api/user/settings`, update).pipe(
+      map(response => response.settings),
+      tap(() => { this.userDataCache = undefined; })
+    );
+  }
+
+  public updateSosLocationMode(sosLocationMode: SosLocationMode): Observable<SosLocationMode> {
+    return this.http.patch<{ preferences: { sosLocationMode: SosLocationMode } }>(
+      `${this.baseUrl}/api/user/preferences`, { sosLocationMode }
+    ).pipe(
+      map(response => response.preferences.sosLocationMode),
+      tap(() => { this.userDataCache = undefined; })
+    );
   }
 
   public updateVaultFolderLayout(vaultFolderLayout: 'grid' | 'list') {

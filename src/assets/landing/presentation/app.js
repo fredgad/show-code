@@ -1,8 +1,14 @@
 const DEFAULT_LANGUAGE = 'en';
 const SUPPORTED_LANGUAGES = ['ru', 'en', 'es', 'et', 'hy'];
 const LANGUAGE_STORAGE_KEY = 'e-stream-pitch-language';
-const APP_BASE_URL = new URL('.', document.currentScript?.src || window.location.href).href;
-const IS_EMBEDDED = window.parent !== window && new URLSearchParams(window.location.search).get('embed') === '1';
+const APP_SCRIPT_URL = new URL(document.currentScript?.src || window.location.href);
+const APP_BASE_URL = new URL('.', APP_SCRIPT_URL).href;
+const PRESENTATION_PARAMS = new URLSearchParams(window.location.search);
+const IS_EMBEDDED = window.parent !== window && PRESENTATION_PARAMS.get('embed') === '1';
+const COVER_THEMES = new Map([
+  ['wildberries', { name: 'WB-запись', logoPath: 'assets/images/e-stream-wb.svg' }],
+]);
+const COVER_THEME = COVER_THEMES.get(PRESENTATION_PARAMS.get('theme'));
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const SWIPE_THRESHOLD_PX = 44;
 const SWIPE_AXIS_RATIO = 1.15;
@@ -61,7 +67,12 @@ async function init() {
 
 function notifyHost(action) {
   if (IS_EMBEDDED) {
-    window.parent.postMessage({ type: 'e-stream-presentation', action, language: state.language }, window.location.origin);
+    window.parent.postMessage({
+      type: 'e-stream-presentation',
+      action,
+      language: state.language,
+      title: COVER_THEME?.name,
+    }, window.location.origin);
   }
 }
 
@@ -161,7 +172,7 @@ function render(options = {}) {
   document.documentElement.lang = content.locale || state.language;
   document.querySelector('.topbar')?.setAttribute('aria-label', content.ui?.languageLabel || 'Language');
   document.querySelector('.screen-nav')?.setAttribute('aria-label', content.ui?.screenNavigation || 'Screen navigation');
-  document.title = content.meta?.title || 'E-stream';
+  document.title = COVER_THEME?.name || content.meta?.title || 'E-stream';
 
   if (refs.languageLabel) {
     refs.languageLabel.textContent = content.ui?.languageLabel || 'Language';
@@ -302,6 +313,18 @@ function renderScreen(screen, index, suppressAnimation = false) {
 }
 
 function renderHero(hero, headingId, index) {
+  if (index === 0 && COVER_THEME) {
+    const logoUrl = new URL(COVER_THEME.logoPath, APP_BASE_URL);
+    const version = APP_SCRIPT_URL.searchParams.get('v');
+    if (version) logoUrl.searchParams.set('v', version);
+    hero = {
+      ...hero,
+      brand: COVER_THEME.name,
+      logoAlt: COVER_THEME.name,
+      logoSrc: logoUrl.href,
+    };
+  }
+
   const keywords = (hero.keywords || [])
     .map(keyword => `<span class="hero__keyword">${escapeHtml(keyword)}</span>`)
     .join('');

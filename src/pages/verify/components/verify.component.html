@@ -223,6 +223,56 @@
                 </dl>
               }
             </details>
+
+            @if (result.evidence?.captureSource === 'device_segments' || result.evidence?.captureSource === 'browser') {
+              <details class="verify-disclosure verify-upload-timing">
+                <summary>
+                  <span>
+                    {{ t('upload_timing_title') }}
+                    @if (result.evidence?.uploadTiming; as timing) {
+                      @if (timing.maxDelayMs !== null) {
+                        <small>{{ t('upload_timing_max') }} ≈ {{ formatUploadDelay(timing.maxDelayMs) }}</small>
+                      }
+                    }
+                  </span>
+                  <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron' }"></ng-container>
+                </summary>
+                @if (result.evidence?.uploadTiming; as timing) {
+                  @if (timing.measuredSegments > 0) {
+                    <p class="verify-disclosure-text">{{ t('upload_timing_description') }}</p>
+                    @if (timing.measuredSegments < timing.segmentCount) {
+                      <p class="verify-disclosure-text">{{ t('upload_timing_measured') }} {{ timing.measuredSegments }} / {{ timing.segmentCount }}</p>
+                    }
+                    @if (timing.samples.length < timing.segmentCount) {
+                      <p class="verify-disclosure-text">{{ t('upload_timing_grouped') }}</p>
+                    }
+                    <div class="verify-upload-chart">
+                      <div class="verify-upload-chart-head" aria-hidden="true">
+                        <span>{{ t('upload_timing_position') }}</span>
+                        <span>{{ t('upload_timing_delay') }}</span>
+                      </div>
+                      <ol [attr.aria-label]="t('upload_timing_title')" tabindex="0">
+                        @for (sample of timing.samples; track $index) {
+                          <li>
+                            <span class="verify-upload-position">{{ formatDurationMs(sample.videoOffsetMs) }}</span>
+                            <span class="verify-upload-bar" aria-hidden="true">
+                              @if (sample.delayMs !== null) {
+                                <span [style.width.%]="sample.delayMs / (timing.maxDelayMs || 1) * 100"></span>
+                              }
+                            </span>
+                            <span class="verify-upload-length">{{ sample.delayMs === null ? t('na') : formatUploadDelay(sample.delayMs) }}</span>
+                          </li>
+                        }
+                      </ol>
+                    </div>
+                  } @else {
+                    <p class="verify-disclosure-text">{{ t('upload_timing_unavailable') }}</p>
+                  }
+                } @else {
+                  <p class="verify-disclosure-text">{{ t('upload_timing_unavailable') }}</p>
+                }
+              </details>
+            }
           }
 
           <details class="verify-disclosure">

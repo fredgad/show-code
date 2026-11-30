@@ -1,0 +1,10 @@
+.back { color: #244c98; font-size: .9rem; font-weight: 650; justify-self: start; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.back span { margin-right: 4px; }
+.identity { overflow-wrap: anywhere; }
+.identity p { color: #526783; margin: 6px 0 0; }
+nav { border-bottom: 1px solid #cdd9ea; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+nav a { border-bottom: 3px solid transparent; color: #3e5270; font-weight: 580; padding: 9px 12px; text-decoration: none; }
+nav a.selected { border-bottom-color: #2c61b6; color: #224b8f; font-weight: 690; }
+nav a:hover { background: #eaf1fc; }
+.notice + button { margin-top: 10px; }

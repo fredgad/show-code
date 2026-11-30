@@ -48,28 +48,16 @@ export const PROFILE_NAVIGATION = {
     icon: 'trusted',
     label: { ENG: 'Trusted people', RUS: 'Доверенные люди', ESP: 'Personas de confianza', EST: 'Usaldusisikud', ARM: 'Վստահելի մարդիկ' }
   },
-  notifications: {
-    id: 'notification-settings',
-    route: '/profile/notification-settings',
-    icon: 'notifications',
-    label: {
-      ENG: 'Notification settings',
-      RUS: 'Настройки оповещений',
-      ESP: 'Ajustes de notificaciones',
-      EST: 'Teavituste seaded',
-      ARM: 'Ծանուցումների կարգավորումներ'
-    }
-  },
   settings: {
     id: 'account-settings',
     route: '/profile/account-settings',
     icon: 'settings',
     label: {
-      ENG: 'Account settings',
-      RUS: 'Настройки аккаунта',
-      ESP: 'Ajustes de la cuenta',
-      EST: 'Konto seaded',
-      ARM: 'Հաշվի կարգավորումներ'
+      ENG: 'Settings',
+      RUS: 'Настройки',
+      ESP: 'Ajustes',
+      EST: 'Seaded',
+      ARM: 'Կարգավորումներ'
     }
   }
 } satisfies Record<string, ProfileNavItem>;

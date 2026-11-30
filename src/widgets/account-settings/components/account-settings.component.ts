@@ -10,8 +10,9 @@ import { copyText } from '@shared/helpers';
 import { LangTextI } from '@shared/interfaces';
 import { AuthService, LangService } from '@shared/services';
 import { AppStoreFacade } from '@store';
-import { PROFILE_NAVIGATION } from '../../../pages/profile/profile-navigation';
 import { PROFILE_TEXT } from '../../../pages/profile/profile.text';
+import { SettingsHeadingComponent } from '../../../pages/settings/components/settings-heading.component';
+import { SETTINGS_SECTIONS } from '../../../pages/settings/settings.text';
 import { ACCOUNT_SETTINGS_TEXT } from './account-settings.text';
 
 interface Feedback {
@@ -22,7 +23,7 @@ interface Feedback {
 @Component({
   selector: 'org-account-settings',
   standalone: true,
-  imports: [NgTemplateOutlet, ReactiveFormsModule, RouterLink, AvatarComponent],
+  imports: [NgTemplateOutlet, ReactiveFormsModule, RouterLink, AvatarComponent, SettingsHeadingComponent],
   templateUrl: './account-settings.component.html',
   styleUrl: './account-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -37,7 +38,7 @@ export class AccountSettingsComponent implements OnInit {
 
   readonly copy = ACCOUNT_SETTINGS_TEXT;
   readonly profile = PROFILE_TEXT;
-  readonly title = PROFILE_NAVIGATION.settings.label;
+  readonly title = SETTINGS_SECTIONS.profile.title;
 
   readonly user = toSignal(this.store.userData$.pipe(
     map(user => user.username || user.email || user.keyId ? user : null)
@@ -53,24 +54,16 @@ export class AccountSettingsComponent implements OnInit {
   readonly savingEmail = signal(false);
   readonly savingPassword = signal(false);
   readonly showPasswords = signal(false);
+  readonly editingCurrentPassword = signal(false);
   readonly identityBusy = computed(() => this.savingAvatar() || this.savingUsername() || this.loadStatus() === 'loading');
-
-  readonly deletionDelay = computed(() => {
-    const minutes = this.user()?.videoDeletionDelayMinutes;
-    if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes < 0) return null;
-    if (minutes === 0) return this.text(this.copy.immediateDeletion);
-
-    if (minutes % 1440 === 0) return this.formatDuration(minutes / 1440, 'day');
-    if (minutes % 60 === 0) return this.formatDuration(minutes / 60, 'hour');
-    return this.formatDuration(minutes, 'minute');
-  });
 
   readonly usernameForm = this.formBuilder.group({
     newUsername: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(20), Validators.pattern(/^[a-zA-Z0-9_]+$/)]]
   });
 
   readonly emailForm = this.formBuilder.group({
-    newEmail: ['', [Validators.required, Validators.email]]
+    newEmail: ['', [Validators.required, Validators.email]],
+    currentPassword: ['', Validators.required]
   });
 
   readonly passwordForm = this.formBuilder.group({
@@ -158,15 +151,16 @@ export class AccountSettingsComponent implements OnInit {
     control.setValue(email);
     if (email.toLowerCase() === (currentEmail ?? '').toLowerCase()) return;
 
-    if (control.invalid) {
-      this.emailFeedback.set({ kind: 'error', message: this.copy.emailInvalid });
+    if (this.emailForm.invalid) {
+      this.emailForm.markAllAsTouched();
+      this.emailFeedback.set({ kind: 'error', message: control.invalid ? this.copy.emailInvalid : this.copy.currentPasswordRequired });
       return;
     }
 
     this.savingEmail.set(true);
     this.emailFeedback.set(null);
     try {
-      await firstValueFrom(this.auth.changeEmail(email).pipe(takeUntilDestroyed(this.destroyRef)));
+      await firstValueFrom(this.auth.changeEmail(email, this.emailForm.controls.currentPassword.value).pipe(takeUntilDestroyed(this.destroyRef)));
       this.emailForm.reset({ newEmail: currentEmail ?? '' });
       this.emailFeedback.set({ kind: 'success', message: this.copy.emailSent });
     } catch (error) {
@@ -174,6 +168,23 @@ export class AccountSettingsComponent implements OnInit {
     } finally {
       this.savingEmail.set(false);
     }
+  }
+
+  onPasswordDisclosureToggle(open: boolean): void {
+    if (open) return;
+
+    this.showPasswords.set(false);
+    this.editingCurrentPassword.set(false);
+    this.passwordForm.controls.currentPassword.reset();
+  }
+
+  editCurrentPassword(input: HTMLInputElement): void {
+    if (this.savingPassword() || this.editingCurrentPassword()) return;
+
+    this.passwordForm.controls.currentPassword.reset();
+    // Unlock during the tap so the mobile keyboard opens on the first focus.
+    input.readOnly = false;
+    this.editingCurrentPassword.set(true);
   }
 
   async submitPassword(): Promise<void> {
@@ -224,10 +235,6 @@ export class AccountSettingsComponent implements OnInit {
       reader.onerror = reader.onabort = () => reject(reader.error);
       reader.readAsDataURL(file);
     });
-  }
-
-  private formatDuration(value: number, unit: 'day' | 'hour' | 'minute'): string {
-    return new Intl.NumberFormat(this.text(this.copy.locale), { style: 'unit', unit, unitDisplay: 'long' }).format(value);
   }
 
   private apiError(error: unknown, fallback: LangTextI): LangTextI | string {

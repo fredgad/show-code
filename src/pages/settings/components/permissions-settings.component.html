@@ -1,0 +1,31 @@
+<org-settings-heading [title]="title"></org-settings-heading>
+<p class="intro">{{ text(copy.intro) }}</p>
+
+@for (permission of permissions; track permission) {
+  <section class="panel" [attr.aria-labelledby]="permission + '-heading'">
+    <div class="status-row">
+      <div>
+        <h2 [id]="permission + '-heading'">{{ text(copy[permission]) }}</h2>
+        <p role="status" [class.error]="status()[permission] === 'denied'">
+          {{ text(busy() === permission || busy() === 'refresh' ? copy.checking : copy[status()[permission]]) }}
+        </p>
+      </div>
+      @if (canRequest(status()[permission])) {
+        <button class="button" type="button" [disabled]="busy() !== null"
+          [attr.aria-describedby]="permission + '-heading'" (click)="request(permission)">
+          {{ text(status()[permission] === 'prompt' ? copy.allow : copy.test) }}
+        </button>
+      }
+    </div>
+    @if (status()[permission] === 'denied') {
+      <p class="note">{{ text(copy.blockedHint) }}</p>
+    }
+    @if (failed() === permission) {
+      <p class="error note" role="status">{{ text(copy.failed) }}</p>
+    }
+  </section>
+}
+
+<div class="actions">
+  <button class="button" type="button" [disabled]="busy() !== null" (click)="refresh()">{{ text(copy.refresh) }}</button>
+</div>

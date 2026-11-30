@@ -6,10 +6,12 @@
   <a routerLink="/admin/audit" routerLinkActive="selected" ariaCurrentWhenActive="page">{{ text('audit') }}</a>
   @if (admin.permissions.users) {
     <div class="nav-group" role="group" [attr.aria-label]="text('analytics')">
-      <span>{{ text('analytics') }}</span>
       <a routerLink="/admin/analytics/site" routerLinkActive="selected" ariaCurrentWhenActive="page">{{ text('websiteAnalytics') }}</a>
       <a routerLink="/admin/analytics/app" routerLinkActive="selected" ariaCurrentWhenActive="page">{{ text('appAnalytics') }}</a>
     </div>
+  }
+  @if (admin.permissions.themes) {
+    <a routerLink="/admin/themes" routerLinkActive="selected" ariaCurrentWhenActive="page">{{ text('themes') }}</a>
   }
 </ng-template>
 
@@ -18,12 +20,14 @@
     @if (session(); as admin) {
       <ng-container *ngTemplateOutlet="adminLinks; context: { $implicit: admin }"></ng-container>
     }
-    <a routerLink="/">{{ text('websiteLink') }}</a>
-    @if (session() || state() === 'adminForbidden') {
-      <button type="button" (click)="menu.close(); signOut()">{{ text('signOut') }}</button>
-    } @else if (state() === 'loginRequired') {
-      <a routerLink="/auth" [queryParams]="{ destination: 'admin' }">{{ text('signIn') }}</a>
-    }
+    <div class="admin-menu-actions" [class.nav-group]="session() !== null">
+      <a routerLink="/">{{ text('websiteLink') }}</a>
+      @if (session() || state() === 'adminForbidden') {
+        <button type="button" (click)="menu.close(); signOut()">{{ text('signOut') }}</button>
+      } @else if (state() === 'loginRequired') {
+        <a routerLink="/auth" [queryParams]="{ destination: 'admin' }">{{ text('signIn') }}</a>
+      }
+    </div>
   </div>
 </ng-template>
 

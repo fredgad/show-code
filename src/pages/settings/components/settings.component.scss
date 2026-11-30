@@ -1,26 +1,80 @@
-@use 'site-theme';
-
 :host {
-  @include site-theme.palette;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
+  display: block;
+  max-width: 56rem;
 }
 
-.settings,
-footer { @include site-theme.shell; max-width: 56rem; }
-
-.settings {
-  flex: 1;
-  padding-block: clamp(1rem, 4vw, 3.5rem);
+h1 {
+  margin-bottom: clamp(1rem, 2.7vw, 1.6rem);
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+  font-weight: 750;
+  letter-spacing: -.05em;
+  line-height: 1.1;
 }
 
-footer {
-  padding-block: 1.4rem;
-  border-top: 1px solid var(--line);
+.sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(.65rem, 1.3vw, .95rem);
+  padding: clamp(.9rem, 2vw, 1.3rem);
+  border: 1px solid var(--line);
+  border-radius: .95rem;
+  background: #fdfcf9;
+}
+
+.section:hover { border-color: #96aab7; }
+.section:focus-visible { outline: 2px solid #3265a2; outline-offset: 3px; }
+
+.section-icon {
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: .65rem;
+  background: #e9eef0;
+  color: #294b67;
+}
+
+.section:last-child .section-icon { background: #faebd1; color: #775020; }
+
+.icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forward {
+  margin-top: .22rem;
+  transform: rotate(-90deg);
+  color: #48637a;
+}
+
+.section-copy { min-width: 0; overflow-wrap: anywhere; }
+
+.section-copy h2 {
+  font-size: 1.075rem;
+  letter-spacing: -.018em;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.section-copy p {
+  margin-top: .32rem;
   color: var(--muted);
   font-size: .9rem;
-  font-weight: 600;
+  line-height: 1.45;
 }
 
-footer a:hover { text-decoration: underline; text-underline-offset: .24em; }
+@media (max-width: 45rem) {
+  .sections { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+}

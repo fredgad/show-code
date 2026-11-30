@@ -40,6 +40,8 @@ button {
 }
 
 .recorder-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -121,8 +123,7 @@ button {
   letter-spacing: 0.08em;
 }
 
-.recorder-camera-name,
-.recorder-storage-note {
+.recorder-camera-name {
   min-width: 0;
   color: rgba(255, 255, 255, 0.82);
   font-size: 14px;
@@ -135,11 +136,6 @@ button {
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.recorder-storage-note {
-  max-width: 470px;
-  text-align: right;
 }
 
 .recorder-loader {
@@ -376,6 +372,15 @@ button {
   }
 }
 
+.recorder-transfer {
+  grid-column: 1 / -1;
+  color: #c6d5e4;
+  font-size: 13px;
+  padding: 0 10px;
+
+  span { display: block; font: inherit; }
+}
+
 @keyframes recording-pulse {
   70%,
   100% {
@@ -420,10 +425,6 @@ button {
     display: block;
     max-width: 72%;
     font-size: 12px;
-  }
-
-  .recorder-storage-note {
-    display: none;
   }
 
   .recorder-state {

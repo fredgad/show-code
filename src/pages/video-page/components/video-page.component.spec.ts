@@ -6,7 +6,6 @@ import { CommonModule } from '@angular/common';
 import { VideoPageComponent } from './video-page.component';
 import { LangService, RecordingUploadService } from '@shared/services';
 import { Signal } from '@angular/core';
-import { of } from 'rxjs';
 
 describe('VideoPageComponent', () => {
   let fixture: ComponentFixture<VideoPageComponent>;
@@ -23,7 +22,7 @@ describe('VideoPageComponent', () => {
         textByLanguage: jest.fn().mockImplementation(() => (() => 'Mocked Title') as Signal<string>),
         resolveText: jest.fn().mockImplementation(text => text?.ENG || '')
       })
-      .mock(RecordingUploadService, { upload: jest.fn().mockReturnValue(of({})) })
+      .mock(RecordingUploadService)
   );
 
   beforeEach(() => {

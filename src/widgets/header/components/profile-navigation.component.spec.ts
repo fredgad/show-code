@@ -67,6 +67,21 @@ describe('ProfileNavigationComponent', () => {
     expect(linksUnderProfile(navigation)).toEqual(['/profile']);
   });
 
+  it('orders the recording and account links in both navigation layouts', () => {
+    const sidebar = openNavigation();
+    const menu = openNavigation(true);
+    http.expectOne(sessionUrl).flush({}, { status: 403, statusText: 'Forbidden' });
+
+    for (const navigation of [sidebar, menu]) {
+      navigation.detectChanges();
+      const links: NodeListOf<HTMLAnchorElement> = navigation.nativeElement.querySelectorAll('.nav-group a');
+      expect(Array.from(links, link => link.getAttribute('href'))).toEqual([
+        '/profile', '/capture', '/profile/vault', '/profile/trusted-people', '/profile/billing', '/profile/account-settings'
+      ]);
+      expect(links[links.length - 1].textContent?.trim()).toBe('Settings');
+    }
+  });
+
   it('does not check administrator access for signed-out visitors', () => {
     browserToken = null;
     const navigation = openNavigation();

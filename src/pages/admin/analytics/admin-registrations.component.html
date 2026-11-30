@@ -1,0 +1,29 @@
+<section class="report" [attr.aria-label]="text('registrationAnalytics')" [attr.aria-busy]="busy()">
+  <div class="panel"><org-admin-analytics-period [period]="period" [busy]="busy()" (periodChange)="load($event)" /></div>
+  @if (failed()) {
+    <div class="panel">
+      <p class="notice" role="alert">{{ text('error') }}</p>
+      <button type="button" class="refresh" (click)="reload()">{{ text('refresh') }}</button>
+    </div>
+  }
+  @if (busy()) { <p class="panel note" role="status">{{ text('loading') }}</p> }
+  @if (report(); as data) {
+    <dl class="metrics registrations-metrics">
+      <div class="panel"><dt>{{ text('registrationsInPeriod') }}</dt><dd>{{ number(data.count) }}</dd></div>
+      @if (data.from) {
+        <div class="panel"><dt>{{ text('accountsByEnd') }}</dt><dd>{{ number(data.before + data.count) }}</dd></div>
+      }
+    </dl>
+    <section class="panel" aria-labelledby="registrations-title">
+      <header class="chart-header">
+        <h2 id="registrations-title">{{ text(cumulative() ? 'registrationsToDate' : 'registrationsByDay') }}</h2>
+        <div class="modes" role="group" [attr.aria-label]="text('registrationAnalytics')">
+          <button class="refresh" type="button" [attr.aria-pressed]="!cumulative()" (click)="cumulative.set(false)">{{ text('perDay') }}</button>
+          <button class="refresh" type="button" [attr.aria-pressed]="cumulative()" (click)="cumulative.set(true)">{{ text('cumulative') }}</button>
+        </div>
+      </header>
+      <org-admin-daily-chart [data]="{ from: data.from, to: data.to, points: chartPoints(), series: chartSeries(), cumulative: cumulative() }"
+        (rangeSelected)="load($event)" />
+    </section>
+  }
+</section>

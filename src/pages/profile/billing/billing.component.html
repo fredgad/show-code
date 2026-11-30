@@ -1,10 +1,14 @@
 <section class="billing" aria-labelledby="billing-title" [attr.aria-busy]="busy()">
   <header class="billing-header">
     <div>
-      @if (admin) {
+      @if (admin && !embedded()) {
         <a class="billing-link" routerLink="/admin/payments">{{ text('backToPurchases') }}</a>
       }
-      <h1 id="billing-title">{{ text(admin ? 'manageAccess' : 'title') }}</h1>
+      @if (embedded()) {
+        <h2 id="billing-title">{{ text('manageAccess') }}</h2>
+      } @else {
+        <h1 id="billing-title">{{ text(admin ? 'manageAccess' : 'title') }}</h1>
+      }
     </div>
     <div class="actions">
       @if (!admin || account()) {
@@ -25,7 +29,7 @@
     <p class="feedback success" role="status">{{ text('saved') }}</p>
   }
 
-  @if (admin && canManage()) {
+  @if (admin && !embedded() && canManage()) {
     <section class="panel" aria-labelledby="billing-lookup">
       <h2 id="billing-lookup">{{ text('lookup') }}</h2>
       <form class="lookup" (ngSubmit)="lookup()">
@@ -40,9 +44,6 @@
 
   @if (account(); as current) {
     <section class="plan-panel" aria-labelledby="billing-plan">
-      @if (current.account; as owner) {
-        <p class="owner"><strong>{{ owner.username }}</strong><span>{{ owner.email }}</span><span>{{ owner.keyId }}</span></p>
-      }
       <div class="plan-top">
         <div>
           <h2 id="billing-plan">{{ text('currentPlan') }}</h2>

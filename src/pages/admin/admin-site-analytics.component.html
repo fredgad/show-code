@@ -1,0 +1,79 @@
+<section class="report" aria-labelledby="site-analytics-title" [attr.aria-busy]="busy()">
+  <header class="heading">
+    <h1 id="site-analytics-title">{{ text('websiteReport') }}</h1>
+    <button type="button" class="refresh" [disabled]="busy()" (click)="refresh()">{{ text('refresh') }}</button>
+  </header>
+
+  <div class="panel filters">
+    <label>{{ text('reportPeriod') }}
+      <select name="siteAnalyticsPeriod" [value]="period()" [disabled]="busy()" (change)="changePeriod($event)">
+        <option value="7">{{ text('lastWeek') }}</option>
+        <option value="30">{{ text('lastMonth') }}</option>
+      </select>
+    </label>
+    <label class="checkbox"><input type="checkbox" [checked]="browserExcluded()" (change)="changeBrowserPreference($event)" />{{ text('excludeBrowser') }}</label>
+  </div>
+
+  @if (preferenceFailed()) { <p class="panel notice" role="alert">{{ text('preferenceFailed') }}</p> }
+  @if (failed()) { <p class="panel notice" role="alert">{{ text('error') }}</p> }
+
+  @if (report(); as data) {
+    <dl class="metrics">
+      <div class="panel"><dt>{{ text('landingVisits') }}</dt><dd>{{ number(data.visits) }}</dd></div>
+      <div class="panel"><dt>{{ text('visibleTime') }}</dt><dd>{{ duration(data.averageVisibleMs) }}</dd></div>
+      <div class="panel"><dt>{{ text('downloadVisits') }}</dt><dd>{{ number(downloadVisits()) }} <small>{{ share(downloadVisits(), data.visits) }}</small></dd></div>
+    </dl>
+
+    @if (data.visits) {
+      <section class="panel" aria-labelledby="site-days">
+        <h2 id="site-days">{{ text('visitsByDay') }}</h2>
+        <div class="chart" role="list" [attr.aria-label]="text('visitsByDay')" [style.--day-count]="data.days.length">
+          @for (day of data.days; track day.key) {
+            <div class="day" role="listitem" [attr.title]="date(day.key) + ' · ' + number(day.visits)" [attr.aria-label]="date(day.key) + ' · ' + number(day.visits)">
+              <span class="bar" [style.height.%]="100 * day.visits / peak()"></span>
+            </div>
+          }
+        </div>
+        <div class="chart-dates"><time [attr.datetime]="data.days[0].key">{{ date(data.days[0].key) }}</time><time [attr.datetime]="data.days[data.days.length - 1].key">{{ date(data.days[data.days.length - 1].key) }}</time></div>
+      </section>
+
+      <div class="breakdowns">
+        <section class="panel" aria-labelledby="site-devices">
+          <h2 id="site-devices">{{ text('devices') }}</h2>
+          <dl class="counts">
+            @for (device of data.devices; track device.key) {
+              <div><dt>{{ text(device.key) }}</dt><dd>{{ number(device.visits) }} <small>{{ share(device.visits, data.visits) }}</small></dd></div>
+            }
+          </dl>
+        </section>
+        <section class="panel" aria-labelledby="site-actions">
+          <h2 id="site-actions">{{ text('actionVisits') }}</h2>
+          <dl class="counts">
+            @for (action of data.actions; track action.key) {
+              <div><dt>{{ text(action.key) }}</dt><dd>{{ number(action.visits) }} <small>{{ share(action.visits, data.visits) }}</small></dd></div>
+            }
+          </dl>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="site-sections">
+        <h2 id="site-sections">{{ text('landingSections') }}</h2>
+        <div class="section-table">
+          <table [attr.aria-label]="text('landingSections')">
+            <thead><tr><th scope="col">{{ text('sectionName') }}</th><th scope="col">{{ text('sectionViews') }}</th><th scope="col">{{ text('lastSection') }}</th></tr></thead>
+            <tbody>
+              @for (section of data.sections; track section.key) {
+                <tr><th scope="row">{{ text(section.key) }}</th><td>{{ number(section.visits) }}</td><td>{{ number(section.lastVisits) }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{{ text('lastSectionNote') }}</p>
+      </section>
+    } @else {
+      <p class="panel note" role="status">{{ text('noVisits') }}</p>
+    }
+  } @else if (busy()) {
+    <p class="panel note" role="status">{{ text('loading') }}</p>
+  }
+</section>

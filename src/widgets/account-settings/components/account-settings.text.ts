@@ -30,6 +30,7 @@ export const ACCOUNT_SETTINGS_TEXT = {
   forgotPassword: label('Forgot your password?', 'Забыли пароль?', '¿Olvidaste tu contraseña?', 'Unustasid parooli?', 'Մոռացե՞լ եք գաղտնաբառը։'),
   showPasswords: label('Show passwords', 'Показать пароли', 'Mostrar contraseñas', 'Näita paroole', 'Ցույց տալ գաղտնաբառերը'),
   hidePasswords: label('Hide passwords', 'Скрыть пароли', 'Ocultar contraseñas', 'Peida paroolid', 'Թաքցնել գաղտնաբառերը'),
+  currentPasswordRequired: label('Enter your current password.', 'Введите текущий пароль.', 'Introduce tu contraseña actual.', 'Sisesta oma praegune parool.', 'Մուտքագրեք ձեր ընթացիկ գաղտնաբառը։'),
   currentPassword: label('Current password', 'Текущий пароль', 'Contraseña actual', 'Praegune parool', 'Ընթացիկ գաղտնաբառ'),
   newPassword: label('New password', 'Новый пароль', 'Nueva contraseña', 'Uus parool', 'Նոր գաղտնաբառ'),
   confirmPassword: label('Repeat new password', 'Повторите новый пароль', 'Repite la nueva contraseña', 'Korda uut parooli', 'Կրկնեք նոր գաղտնաբառը'),
@@ -38,10 +39,7 @@ export const ACCOUNT_SETTINGS_TEXT = {
   passwordMismatch: label('The new passwords do not match.', 'Новые пароли не совпадают.', 'Las contraseñas nuevas no coinciden.', 'Uued paroolid ei kattu.', 'Նոր գաղտնաբառերը չեն համընկնում։'),
   passwordSaved: label('Password updated.', 'Пароль обновлён.', 'Se ha actualizado la contraseña.', 'Parool on uuendatud.', 'Գաղտնաբառը թարմացվել է։'),
   passwordFailed: label('Could not update the password.', 'Не удалось обновить пароль.', 'No se pudo actualizar la contraseña.', 'Parooli ei õnnestunud uuendada.', 'Չհաջողվեց թարմացնել գաղտնաբառը։'),
-  deletionDelay: label('Deletion delay for new recordings', 'Задержка удаления новых записей', 'Demora al eliminar grabaciones nuevas', 'Uute salvestiste kustutamise viivitus', 'Նոր տեսագրությունների ջնջման ուշացում'),
-  immediateDeletion: label('Immediate', 'Без задержки', 'Sin demora', 'Viivituseta', 'Առանց ուշացման'),
   signOut: label('Sign out of the account', 'Выйти из аккаунта', 'Cerrar sesión', 'Logi kontolt välja', 'Դուրս գալ հաշվից'),
   signOutPrompt: { ...LOGOUT_POPUP_TEXT, ARM: 'Իսկապե՞ս ցանկանում եք դուրս գալ հաշվից։' },
-  cancel: label('Cancel', 'Отмена', 'Cancelar', 'Loobu', 'Չեղարկել'),
-  locale: label('en', 'ru', 'es', 'et', 'hy')
+  cancel: label('Cancel', 'Отмена', 'Cancelar', 'Loobu', 'Չեղարկել')
 };

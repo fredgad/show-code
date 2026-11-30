@@ -1,0 +1,101 @@
+<section class="report" aria-labelledby="analytics-title" [attr.aria-busy]="busy()">
+  <header class="heading">
+    <h1 id="analytics-title">{{ text('appReport') }}</h1>
+    <button type="button" class="refresh" [disabled]="busy()" (click)="refresh()">{{ text('refresh') }}</button>
+  </header>
+
+  <nav class="overview-tabs" aria-labelledby="analytics-title">
+    <button type="button" [attr.aria-pressed]="tab() === 'activity'" (click)="tab.set('activity')">{{ text('overallActivity') }}</button>
+    <button type="button" [attr.aria-pressed]="tab() === 'exclusions'" (click)="tab.set('exclusions')">{{ text('exclusionsTab') }}</button>
+  </nav>
+
+  @if (tab() === 'activity') {
+    <div class="panel">
+      <org-admin-analytics-period [period]="period()" [busy]="busy()" (periodChange)="selectPeriod($event)" />
+    </div>
+  }
+
+  @if (failed()) { <p class="panel notice" role="alert">{{ text('error') }}</p> }
+
+  @if (report(); as data) {
+    @if (tab() === 'activity') {
+      <dl class="metrics mobile-metrics">
+        <div class="panel"><dt>{{ text('appOpens') }}</dt><dd data-metric="opens">{{ data.opens }}</dd></div>
+        <div class="panel"><dt>{{ text('appRecordings') }}</dt><dd data-metric="recordings">{{ data.recordings }}</dd></div>
+      </dl>
+
+      <section class="panel" aria-labelledby="mobile-activity-chart">
+        <h2 id="mobile-activity-chart">{{ text('activityByDay') }}</h2>
+        <org-admin-daily-chart [data]="{ from: data.from, to: data.to, points: chartPoints(), series: chartSeries() }"
+          (rangeSelected)="selectPeriod($event)" />
+      </section>
+
+      <div class="breakdowns">
+        <section class="panel" aria-labelledby="opens-by-platform">
+          <h2 id="opens-by-platform">{{ text('opensByPlatform') }}</h2>
+          <dl class="counts">
+            @for (platform of data.byPlatform; track platform.platform) {
+              <div><dt>{{ text(platform.platform) }}</dt><dd>{{ platform.count }}</dd></div>
+            }
+          </dl>
+        </section>
+        <section class="panel" aria-labelledby="recording-methods">
+          <h2 id="recording-methods">{{ text('recordingMethods') }}</h2>
+          <div class="section-table">
+            <table [attr.aria-label]="text('recordingMethods')">
+              <thead><tr><th scope="col">{{ text('recordingType') }}</th><th scope="col">{{ text('recordingLive') }}</th><th scope="col">{{ text('recordingUpload') }}</th></tr></thead>
+              <tbody>
+                @for (row of data.byPurpose; track row.purpose) {
+                  @if (row.purpose !== 'other' || row.live || row.uploaded) {
+                    <tr><th scope="row">{{ text(row.purpose) }}</th><td>{{ row.live }}</td><td>{{ row.uploaded }}</td></tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    } @else {
+      <section class="panel" aria-labelledby="mobile-exclusions">
+        <h2 id="mobile-exclusions">{{ text('excludedAccounts') }}</h2>
+        @for (account of data.excludedAccounts; track account.id) {
+          <div class="account-row">
+            <div><strong>{{ account.username }}</strong><small>{{ account.email }} · {{ account.keyId }}</small></div>
+            <div class="account-actions">
+              <a class="refresh account-link" [routerLink]="['/admin/users', account.id, 'activity']" [queryParams]="accountLinkParams()">{{ text('activity') }}</a>
+              <button type="button" class="refresh" [disabled]="busy()" (click)="setExcluded(account, false)">{{ text('includeAccount') }}</button>
+            </div>
+          </div>
+        } @empty { <p class="note">{{ text('noExclusions') }}</p> }
+
+        <form class="filters account-search" (submit)="$event.preventDefault(); search(query.value)">
+          <label>{{ text('searchUsers') }}
+            <input #query type="search" name="analyticsAccountSearch" [value]="searchValue()" maxlength="254" required />
+          </label>
+          <button type="submit" class="refresh" [disabled]="searching()">{{ text('search') }}</button>
+        </form>
+
+        @if (searchFailed()) { <p class="notice" role="alert">{{ text('error') }}</p> }
+        @if (matches(); as results) {
+          @for (account of results; track account.id) {
+            <div class="account-row">
+              <div><strong>{{ account.username }}</strong><small>{{ account.email }} · {{ account.keyId }}</small>
+                <span class="open-count">{{ text('totalOpens') }} <strong>{{ account.opens }}</strong></span>
+              </div>
+              <div class="account-actions">
+                <a class="refresh account-link" [routerLink]="['/admin/users', account.id, 'activity']" [queryParams]="accountLinkParams()">{{ text('activity') }}</a>
+                @if (excluded().has(account.id)) {
+                  <span class="note">{{ text('accountExcluded') }}</span>
+                } @else {
+                  <button type="button" class="refresh" [disabled]="busy()" (click)="setExcluded(account, true)">{{ text('excludeAccount') }}</button>
+                }
+              </div>
+            </div>
+          } @empty { <p class="note" role="status">{{ text('noUsers') }}</p> }
+        }
+      </section>
+    }
+  } @else if (busy()) {
+    <p class="panel note" role="status">{{ text('loading') }}</p>
+  }
+</section>
