@@ -1,3 +1,5 @@
 <div class="logo" (click)="goToMain()">
-  <img class="logo-img" [src]="siteTheme.logoPath()" [attr.alt]="langService.uiText('E-stream logo')" />
+  @if (siteTheme.brandReady()) {
+    <img class="logo-img" [src]="siteTheme.iconPath()" [alt]="siteTheme.theme().brandName ?? langService.uiText('E-stream logo')" />
+  }
 </div>

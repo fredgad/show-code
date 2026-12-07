@@ -1,3 +1,20 @@
+.hero.has-demo-motion {
+  --demo-fade-opacity: var(--demo-scene-fade, 0);
+}
+
+.hero-media::before,
+.recorder-screen::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--demo-fade-opacity, 0);
+  content: '';
+}
+
+.hero-media::before { background: var(--hero-background); }
+.recorder-screen::after { background: #101f30; }
+
 .recorder-screen,
 .recorder-modes,
 .recorder-panel,
@@ -7,8 +24,28 @@
   font-size: inherit;
 }
 
+.recorder-camera,
+.recorder-camera canvas,
+.recorder-camera::after {
+  position: absolute;
+  inset: 0;
+}
+
 .recorder-camera {
+  z-index: -1;
   background: radial-gradient(ellipse at 50% 33%, #30485c, #16283b 72%);
+}
+
+.recorder-camera canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.recorder-camera::after {
+  content: '';
+  background: linear-gradient(0deg, #071320e8, #07132028 39%, transparent 67%);
 }
 
 .recorder-camera-placeholder {
@@ -17,6 +54,59 @@
   display: grid;
   place-items: center;
   color: #bdcdd88c;
+}
+
+.hero-tunnel .recorder-camera {
+  inset-block: 6%;
+  mask-image: linear-gradient(transparent, #000 5% 95%, transparent);
+}
+
+.hero-tunnel .recorder-camera-placeholder {
+  background: url('/assets/landing/tunnel.webp') 90% center / cover no-repeat;
+}
+
+.hero-waterfront .recorder-camera-placeholder {
+  background: url('/assets/landing/moment.webp') left center / cover no-repeat;
+}
+
+// Match the responsive hero posters so both views reuse the same image request.
+@media (max-width: 54rem), (pointer: coarse) and (max-height: 34rem) {
+  .hero-tunnel .recorder-camera-placeholder { background-image: url('/assets/landing/tunnel-mobile.webp'); }
+  .hero-waterfront .recorder-camera-placeholder { background-image: url('/assets/landing/moment-mobile.webp'); }
+}
+
+.hero-tunnel .recorder-camera :is(canvas, .recorder-camera-placeholder) {
+  filter: brightness(1.3);
+}
+
+.hero-document .recorder-camera {
+  position: relative;
+  z-index: 0;
+  inset: auto;
+  order: 1;
+  flex: 1 1 0;
+  margin-top: 0.35rem;
+}
+
+.hero-document .recorder-camera::after {
+  background: #101f30;
+  opacity: var(--demo-camera-cover, 1);
+}
+
+.hero-document .recorder-camera-placeholder {
+  background: url('/assets/landing/document.webp') 90% 70% / cover no-repeat;
+}
+
+.hero-document-signed .recorder-camera-placeholder {
+  background-image: url('/assets/landing/document-signed.webp');
+}
+
+.hero-document-signed canvas[hidden] + .recorder-camera-placeholder {
+  transition: none;
+}
+
+.hero-document-signed .recorder-viewfinder {
+  display: none;
 }
 
 .recorder-camera canvas:not([hidden]) + .recorder-camera-placeholder {
@@ -129,6 +219,21 @@
   background: #14212de8;
 }
 
+.hero-document .recorder-panel {
+  order: 2;
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 44rem) {
+  .hero-document .recorder-panel {
+    grid-template-rows: 2.4em 3.4em;
+  }
+
+  .hero-document .recorder-panel :is(.recorder-delivery, .recorder-location) {
+    display: none;
+  }
+}
+
 .recorder-status,
 .recorder-preview-status {
   display: flex;
@@ -158,16 +263,17 @@
   font-weight: 600;
 }
 
-.recorder-shortcut {
-  transition: opacity 0.23s ease;
+.recorder-showcase:not(.is-locked) .recorder-shortcut {
+  opacity: calc(1 - var(--demo-fade-opacity, 0));
 }
 
 .recorder-shortcut.is-caption-hidden {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .recorder-delivery {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.12em;
   padding: 0.4em 0.5em;
   border: 1px solid #ffffff30;

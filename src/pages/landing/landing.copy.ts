@@ -1,5 +1,8 @@
 import { LangEnum } from '@shared/interfaces';
 
+export const HERO_CAPTIONS = ['tunnel', 'document', 'gesture', 'waterfront'] as const;
+type HeroCaption = typeof HERO_CAPTIONS[number];
+
 interface LandingItem {
   title: string;
   text: string;
@@ -8,7 +11,14 @@ interface LandingItem {
 export interface LandingTransferCopy extends LandingItem {
   serverLabel: string;
   encoder: string;
+  recording: string;
+  awaitingParts: string;
+  signing: string;
+  verifiable: string;
+  allParts: string;
   online: string;
+  readyToRecord: string;
+  stopped: string;
   offline: string;
   restored: string;
   waiting: string;
@@ -48,7 +58,7 @@ interface LandingCopy {
   hero: {
     label: string;
     title: string;
-    text: string;
+    captions: Record<HeroCaption, LandingItem>;
     download: string;
     verify: string;
     play: string;
@@ -62,7 +72,6 @@ interface LandingCopy {
       stop: string;
       shortcutLabel: string;
       shortcutGesture: string;
-      shortcutSetup: string;
     };
   };
   how: LandingTransferCopy;
@@ -92,7 +101,18 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
     hero: {
       label: 'Приложение для экстренной и проверяемой видеозаписи',
       title: 'Запись как защита',
-      text: 'Видео передаётся на сервер во время съёмки. Подлинность записи можно проверить.',
+      captions: {
+        tunnel: { title: 'Экстренная запись', text: 'Когда важно показать, как всё было.' },
+        document: {
+          title: 'Видеодокумент',
+          text: 'Снимите момент подписания. Можно проверить, менялась ли запись.'
+        },
+        gesture: {
+          title: 'Повторите жест в кадре',
+          text: 'Позже его можно сверить с заданием сервера.'
+        },
+        waterfront: { title: 'Обстановка в кадре', text: 'Снимите место таким, каким вы его застали.' }
+      },
       download: 'Скачать для Android',
       verify: 'Проверить запись',
       play: 'Запустить демонстрацию',
@@ -105,8 +125,7 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
         location: 'Передавать геолокацию',
         stop: 'Остановить запись',
         shortcutLabel: 'SOS с экрана блокировки',
-        shortcutGesture: 'Громкость вниз ×3',
-        shortcutSetup: 'Android · после настройки'
+        shortcutGesture: 'Громкость вниз\u00a0×3'
       }
     },
     how: {
@@ -114,7 +133,14 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       text: 'Видео кодируется непрерывно и сохраняется короткими фрагментами. Когда отсутствует связь, новые фрагменты сохраняются на телефоне и отправляются автоматически, когда сеть возвращается.',
       serverLabel: 'Сервер',
       encoder: 'Кодирование',
+      recording: 'Видеозапись',
+      awaitingParts: 'Ожидание',
+      signing: 'Подписание',
+      verifiable: 'Можно проверить',
+      allParts: 'Все части получены',
       online: 'Трансляция',
+      readyToRecord: 'Готово к записи',
+      stopped: 'Запись остановлена',
       offline: 'Нет соединения',
       restored: 'Связь восстановилась',
       waiting: 'Ожидают отправки',
@@ -192,7 +218,18 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
     hero: {
       label: 'An app for emergency and verifiable video recording',
       title: 'Record to protect what matters',
-      text: 'Video is sent to the server while you record. You can verify the recording’s authenticity.',
+      captions: {
+        tunnel: { title: 'Emergency recording', text: 'When you need to show what happened.' },
+        document: {
+          title: 'Video record',
+          text: 'Capture the signing. You can check whether the recording has changed.'
+        },
+        gesture: {
+          title: 'Repeat the gesture on camera',
+          text: 'Later, compare it with the server’s prompt.'
+        },
+        waterfront: { title: 'The scene around you', text: 'Capture the place as you found it.' }
+      },
       download: 'Download for Android',
       verify: 'Verify a recording',
       play: 'Play demo',
@@ -205,8 +242,7 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
         location: 'Share location',
         stop: 'Stop recording',
         shortcutLabel: 'SOS from the lock screen',
-        shortcutGesture: 'Volume Down ×3',
-        shortcutSetup: 'Android · after setup'
+        shortcutGesture: 'Volume Down\u00a0×3'
       }
     },
     how: {
@@ -214,7 +250,14 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       text: 'Video is encoded continuously and saved in short segments. While you’re offline, new segments are saved on your phone and upload automatically once you’re back online.',
       serverLabel: 'Server',
       encoder: 'Encoding',
+      recording: 'Video',
+      awaitingParts: 'Waiting',
+      signing: 'Signing',
+      verifiable: 'Verifiable',
+      allParts: 'All parts received',
       online: 'Streaming',
+      readyToRecord: 'Ready to record',
+      stopped: 'Recording stopped',
       offline: 'No connection',
       restored: 'Connection restored',
       waiting: 'Waiting to upload',
@@ -295,7 +338,18 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
     hero: {
       label: 'App para grabar en emergencias y crear vídeos verificables',
       title: 'Graba para proteger',
-      text: 'El vídeo se envía al servidor mientras grabas. Puedes verificar su autenticidad.',
+      captions: {
+        tunnel: { title: 'Grabación de emergencia', text: 'Para cuando necesites mostrar lo que pasó.' },
+        document: {
+          title: 'Constancia en vídeo',
+          text: 'Graba la firma. Podrás comprobar si la grabación ha cambiado.'
+        },
+        gesture: {
+          title: 'Repite el gesto ante la cámara',
+          text: 'Luego compáralo con lo que pidió el servidor.'
+        },
+        waterfront: { title: 'El entorno en vídeo', text: 'Graba el lugar tal como lo encontraste.' }
+      },
       download: 'Descargar para Android',
       verify: 'Verificar grabación',
       play: 'Iniciar la demostración',
@@ -308,8 +362,7 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
         location: 'Compartir ubicación',
         stop: 'Detener grabación',
         shortcutLabel: 'SOS desde la pantalla de bloqueo',
-        shortcutGesture: 'Bajar volumen ×3',
-        shortcutSetup: 'Android · tras configurarlo'
+        shortcutGesture: 'Bajar volumen\u00a0×3'
       }
     },
     how: {
@@ -317,7 +370,14 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       text: 'El vídeo se codifica de forma continua y se guarda en fragmentos cortos. Sin conexión, los fragmentos nuevos se guardan en el teléfono y se envían automáticamente cuando se restablece la conexión.',
       serverLabel: 'Servidor',
       encoder: 'Codificación',
+      recording: 'Vídeo',
+      awaitingParts: 'En espera',
+      signing: 'Firmando',
+      verifiable: 'Verificable',
+      allParts: 'Todas las partes recibidas',
       online: 'Transmisión',
+      readyToRecord: 'Listo para grabar',
+      stopped: 'Grabación detenida',
       offline: 'Sin conexión',
       restored: 'Conexión restablecida',
       waiting: 'Pendientes de envío',
@@ -395,7 +455,18 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
     hero: {
       label: 'Rakendus hädaolukordadeks ja tõendatavaks videosalvestuseks',
       title: 'Salvesta, et kaitsta',
-      text: 'Video saadetakse salvestamise ajal serverisse. Salvestise ehtsust saab kontrollida.',
+      captions: {
+        tunnel: { title: 'Hädaolukorra salvestus', text: 'Kui on vaja näidata, mis juhtus.' },
+        document: {
+          title: 'Videodokument',
+          text: 'Jäädvusta allkirjastamine. Saad kontrollida, kas salvestist on muudetud.'
+        },
+        gesture: {
+          title: 'Tee žest kaamera ees',
+          text: 'Hiljem saad seda serveri juhisega võrrelda.'
+        },
+        waterfront: { title: 'Ümbrus kaadris', text: 'Jäädvusta koht sellisena, nagu sa seda nägid.' }
+      },
       download: 'Laadi alla Androidile',
       verify: 'Kontrolli salvestist',
       play: 'Käivita esitlus',
@@ -408,8 +479,7 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
         location: 'Jaga asukohta',
         stop: 'Peata salvestamine',
         shortcutLabel: 'SOS lukustuskuvalt',
-        shortcutGesture: 'Helitugevus alla ×3',
-        shortcutSetup: 'Androidis pärast seadistamist'
+        shortcutGesture: 'Helitugevus alla\u00a0×3'
       }
     },
     how: {
@@ -417,7 +487,14 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       text: 'Video kodeeritakse pidevalt ja salvestatakse lühikeste lõikudena. Ühenduse puudumisel salvestatakse uued lõigud telefoni ja saadetakse ühenduse taastudes automaatselt.',
       serverLabel: 'Server',
       encoder: 'Kodeerimine',
+      recording: 'Video',
+      awaitingParts: 'Ootel',
+      signing: 'Allkirjastamine',
+      verifiable: 'Kontrollitav',
+      allParts: 'Kõik osad saadud',
       online: 'Edastamine',
+      readyToRecord: 'Salvestamiseks valmis',
+      stopped: 'Salvestamine peatatud',
       offline: 'Ühendus puudub',
       restored: 'Ühendus taastus',
       waiting: 'Ootavad saatmist',
@@ -492,7 +569,18 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
     hero: {
       label: 'Արտակարգ և ստուգելի տեսագրման հավելված',
       title: 'Տեսագրեք ու պաշտպանեք',
-      text: 'Տեսանյութն ուղարկվում է սերվեր նկարահանման պահին։ Իսկությունը ստուգելի է։',
+      captions: {
+        tunnel: { title: 'Արտակարգ տեսագրում', text: 'Երբ կարևոր է ցույց տալ, թե ինչ է տեղի ունեցել։' },
+        document: {
+          title: 'Տեսափաստաթուղթ',
+          text: 'Տեսագրեք ստորագրման պահը։ Կարող եք ստուգել՝ արդյոք տեսագրությունը փոփոխվել է։'
+        },
+        gesture: {
+          title: 'Կրկնեք ժեստը տեսախցիկի առջև',
+          text: 'Հետո այն կարելի է համեմատել սերվերի ցուցման հետ։'
+        },
+        waterfront: { title: 'Տեղանքը կադրում', text: 'Նկարահանեք վայրն այնպես, ինչպես այն տեսաք։' }
+      },
       download: 'Ներբեռնել Android-ի համար',
       verify: 'Ստուգել տեսագրությունը',
       play: 'Սկսել ցուցադրումը',
@@ -505,8 +593,7 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
         location: 'Փոխանցել տեղադրությունը',
         stop: 'Դադարեցնել ձայնագրումը',
         shortcutLabel: 'SOS՝ կողպված էկրանից',
-        shortcutGesture: 'Իջեցնել ձայնը ×3',
-        shortcutSetup: 'Android-ում՝ կարգավորումից հետո'
+        shortcutGesture: 'Իջեցնել ձայնը\u00a0×3'
       }
     },
     how: {
@@ -514,7 +601,14 @@ export const LANDING_COPY: Record<LangEnum, LandingCopy> = {
       text: 'Տեսանյութը կոդավորվում է անընդհատ և պահվում կարճ հատվածներով։ Կապի բացակայության դեպքում նոր հատվածները պահվում են հեռախոսում և ավտոմատ ուղարկվում կապը վերականգնվելուն պես։',
       serverLabel: 'Սերվեր',
       encoder: 'Կոդավորում',
+      recording: 'Տեսանյութ',
+      awaitingParts: 'Սպասում',
+      signing: 'Ստորագրում',
+      verifiable: 'Ստուգելի է',
+      allParts: 'Բոլոր մասերն ստացվել են',
       online: 'Հեռարձակում',
+      readyToRecord: 'Պատրաստ է տեսագրման',
+      stopped: 'Տեսագրումը դադարեցվել է',
       offline: 'Կապ չկա',
       restored: 'Կապը վերականգնվել է',
       waiting: 'Սպասում են ուղարկման',

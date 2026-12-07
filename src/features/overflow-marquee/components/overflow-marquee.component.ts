@@ -30,6 +30,8 @@ export class OverflowMarqueeComponent implements AfterViewInit, OnChanges, OnDes
   private isVisible = true;
 
   @Input({ required: true }) public text = '';
+  @Input() public paused = false;
+  @Input() public startPauseMs = 2000;
 
   @ViewChild('viewport') private viewport?: ElementRef<HTMLElement>;
   @ViewChild('track') private track?: ElementRef<HTMLElement>;
@@ -65,8 +67,11 @@ export class OverflowMarqueeComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if (changes['text'] && !changes['text'].firstChange) {
+    if (changes['text'] || changes['startPauseMs']) {
       this.scheduleMeasure();
+    } else if (changes['paused'] && this.animation) {
+      if (this.paused) this.animation.pause();
+      else this.animation.play();
     }
   }
 
@@ -107,7 +112,7 @@ export class OverflowMarqueeComponent implements AfterViewInit, OnChanges, OnDes
       return;
     }
 
-    const startPause = 2000;
+    const startPause = this.startPauseMs;
     const endPause = 500;
     const travelDuration = Math.min(10000, Math.max(2000, (distance / 30) * 1000));
     const totalDuration = startPause + travelDuration * 2 + endPause;
@@ -132,6 +137,7 @@ export class OverflowMarqueeComponent implements AfterViewInit, OnChanges, OnDes
         fill: 'both'
       }
     );
+    if (this.paused) this.animation.pause();
   }
 
   private stopAnimation(): void {

@@ -1,0 +1,249 @@
+.destination {
+  --tab-rise: 8px;
+  --lip-top: clamp(23px, 5cqw, 31px);
+  --slot-height: 5px;
+  --bezel: clamp(4px, 1cqw, 7px);
+  --header-height: 2rem;
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--server-width);
+  // Anchor the mouth to the phone, independent of the number of records below it.
+  grid-template-rows: clamp(3.5rem, 20cqw, 8rem) auto;
+  align-self: stretch;
+  align-items: start;
+  align-content: start;
+}
+.destination > .wire, .receiver { grid-row: 2; }
+.receiver {
+  grid-column: 2;
+  position: relative;
+  min-width: 0;
+  padding-block-start: var(--lip-top);
+}
+.receiver-back {
+  position: absolute;
+  inset: var(--tab-rise) 2px auto;
+  height: calc(var(--lip-top) - var(--tab-rise) + 6px);
+  border: 1px solid #6f9093;
+  border-radius: 0 9px 0 0;
+  background: linear-gradient(175deg, #567579, #2a4851);
+}
+.receiver-back::before {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  width: 42%;
+  height: var(--tab-rise);
+  border: 1px solid #769497;
+  border-bottom: 0;
+  border-radius: 7px 13px 0 0;
+  background: linear-gradient(#617d80, #547277);
+  content: '';
+}
+.receiver-slot {
+  position: absolute;
+  inset: calc(var(--lip-top) - var(--slot-height)) 13% auto;
+  height: var(--slot-height);
+  border-radius: 4px 4px 0 0;
+  background: #08151e;
+  box-shadow: 0 -1px #9bb5b7, inset 0 2px 2px #030b11;
+}
+.receiver-face {
+  // The front lip masks the end of the flight, with the slot visible behind it.
+  position: relative;
+  z-index: 4;
+  padding: 0 var(--bezel) var(--bezel);
+  border: 1px solid #57777e;
+  border-top-color: #a0bcb9;
+  border-radius: 5px 5px 11px 11px;
+  background: linear-gradient(150deg, #395b64, #233d48 50%, #233945);
+  box-shadow: inset 0 1px #c1e3df15, 0 8px 16px #05101b66;
+}
+.receiver-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  gap: .25rem;
+  padding-inline: clamp(5px, 1.4cqw, 9px);
+}
+.receiver-title { font-size: .9rem; font-weight: 650; color: #f2f8f6; }
+.receiver-lights {
+  flex: 0 0 17px;
+  height: 4px;
+  color: #a0efdb;
+  background: radial-gradient(circle at 2px 50%, currentColor 1.3px, transparent 1.8px) 0 / 6px 100%;
+  opacity: .58;
+}
+.receiver[data-phase='signing'] .receiver-lights { color: #ffda96; }
+
+.record-list {
+  min-block-size: .45rem;
+  overflow: hidden;
+  box-sizing: content-box;
+  border: 1px solid #152c36;
+  border-radius: 4px 4px 6px 6px;
+  background: linear-gradient(145deg, #122631, #192e37);
+  box-shadow: 0 1px #8bada83b;
+}
+.record-card {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+  color: #c1d4dd;
+  font-size: .76rem;
+  line-height: 1.2;
+}
+.record-card[aria-hidden='true'] { grid-template-rows: 0fr; }
+.record-body {
+  min-block-size: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  padding-inline: clamp(5px, 1.4cqw, 9px);
+  background: linear-gradient(110deg, #213b49, #192f3b);
+}
+.record-body > :first-child { margin-block-start: .3rem; }
+.record-body > :last-child { margin-block-end: .3rem; }
+.record-heading, .record-receipt, .record-state { margin-block-end: .16rem; }
+.record-card + .record-card .record-body { box-shadow: inset 0 1px #426065; }
+.record-body, .record-body > *, .record-heading span { font-size: inherit; }
+.record-heading {
+  display: flex;
+  align-items: center;
+  gap: .28rem;
+  min-height: 1.2rem;
+  color: #f1f5f7;
+  font-weight: 650;
+}
+.record-heading > span { min-width: 0; overflow-wrap: anywhere; }
+.record-heading .record-file {
+  width: 1rem;
+  height: 1.15rem;
+  flex: none;
+  color: #cae5eb;
+}
+.record-receipt, .record-strip {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.record-card[data-phase='ready'] .record-strip { grid-template-rows: 0fr; }
+.record-coverage, .record-chunks { min-height: 0; overflow: hidden; }
+.record-chunks {
+  display: grid;
+  grid-template-columns: repeat(var(--chunk-columns), minmax(0, clamp(10px, 2.2cqw, 12px)));
+  column-gap: 2px;
+}
+.record-chunk, .record-cover {
+  border-radius: 2px;
+  background: #294553 var(--capture-strip) calc(var(--frame) * 20%) 44% / 600% auto no-repeat;
+  box-shadow: inset 0 0 0 1px #c4dce349;
+}
+.record-chunk {
+  aspect-ratio: 132 / 276;
+  background-size: 600% 100%;
+}
+.record-chunks .chunk-wait {
+  align-self: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 132 / 276;
+  margin: 0;
+  color: #b2ded6;
+  fill: currentColor;
+  stroke: none;
+}
+.offline .chunk-wait { color: #ffda96; }
+.record-cover {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(18px, 4cqw, 25px);
+  height: 1.16rem;
+  box-shadow: inset 0 0 0 30px #0b182142, inset 0 0 0 1px #acc8cf66;
+}
+.record-cover::after {
+  border-block: 3.5px solid transparent;
+  border-left: 6px solid white;
+  filter: drop-shadow(0 1px 2px #071821);
+  content: '';
+}
+.record-state {
+  display: grid;
+  grid-template-columns: 5px minmax(0, 1fr);
+  align-items: baseline;
+  gap: .32rem;
+  color: #c6dfe1;
+}
+.record-state::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  align-self: start;
+  margin-top: .4em;
+  border-radius: 50%;
+  background: #8cdac7;
+}
+.offline .record-card[data-phase='receiving'] .record-state,
+.record-card[data-phase='signing'] .record-state { color: #ffda96; }
+.offline .record-state::before,
+.record-card[data-phase='signing'] .record-state::before { background: currentColor; }
+
+.record-card[data-phase='ready'] .record-body {
+  background: linear-gradient(110deg, #1d393c, #172e34);
+}
+.record-verified {
+  display: grid;
+  grid-template-columns: .8rem minmax(0, 1fr);
+  align-items: start;
+  gap: .24rem;
+}
+.record-verified { color: #abefe0; font-weight: 620; }
+.record-card .record-coverage { font-size: .94em; color: #b8ceca; }
+.record-card svg {
+  width: 100%;
+  margin-top: .04rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paused { --record-play-state: paused; }
+  .chunk-wait circle { animation: wait-dot 1.2s ease-in-out infinite var(--record-play-state, running); }
+  .chunk-wait circle:nth-child(2) { animation-delay: .14s; }
+  .chunk-wait circle:nth-child(3) { animation-delay: .28s; }
+  @keyframes wait-dot { 0%, 65%, 100% { opacity: .48; } 30% { opacity: 1; } }
+  .record-chunk {
+    animation: chunk-in .25s cubic-bezier(.18,.72,.25,1) both var(--record-play-state, running);
+  }
+  @keyframes chunk-in {
+    from { opacity: 0; transform: translateY(-4px) scale(.86); filter: brightness(1.4); }
+    to { opacity: 1; transform: none; }
+  }
+  .record-card:first-child { animation: file-in .32s cubic-bezier(.22,.72,.22,1) both var(--record-play-state, running); }
+  .record-card[aria-hidden='true'] { animation: file-out .32s cubic-bezier(.22,.72,.22,1) both var(--record-play-state, running); }
+  .record-receipt { animation: file-in .36s ease-out both var(--record-play-state, running); }
+  .record-card[data-phase='ready'] .record-strip { animation: file-out .36s ease-out both var(--record-play-state, running); }
+  .record-cover, .record-verified { animation: status-in .36s ease-out both var(--record-play-state, running); }
+  .record-verified svg path:last-child {
+    stroke-dasharray: 12;
+    animation: sign-check .32s .1s ease-out both var(--record-play-state, running);
+  }
+  .manual-steps .record-list .record-card, .manual-steps .record-card * { animation: none; }
+  @keyframes status-in { from { opacity: 0; transform: translateY(2px); } }
+  @keyframes sign-check { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+  @keyframes file-in { from { grid-template-rows: 0fr; opacity: 0; } }
+  @keyframes file-out { from { grid-template-rows: 1fr; opacity: 1; } to { grid-template-rows: 0fr; opacity: 0; } }
+}
+
+@container (max-width: 560px) {
+  .film-toggle { inset: .65rem .65rem auto auto; }
+}
+@container (max-width: 360px) {
+  .record-body { padding-inline: 4px; }
+  .record-heading { gap: 3px; }
+}

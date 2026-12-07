@@ -40,6 +40,12 @@
     "world": "4. El video se graba automáticamente y se guarda en el servidor. \nLos usuarios de confianza reciben una notificación al comenzar la grabación. \nEn la versión gratuita, las grabaciones se almacenan hasta un mes. \nPuedes solicitar la eliminación antes o configurar las condiciones y el momento de eliminación en los ajustes."
   },
   "verify": {
+    "gesture_title": "Verificación reforzada",
+    "gesture_manual": "El servidor envió el gesto a petición de quien grababa. Compara la muestra con el movimiento de la mano en el vídeo. Fíjate en cómo la mano tapa los detalles de la escena. Si el texto de un documento sigue viéndose sobre los dedos, compara los fotogramas cercanos. Podría haber una imagen superpuesta.",
+    "gesture_shown": "Momento en que se mostró el gesto",
+    "gesture_unaligned": "El momento en que se mostró el gesto no está disponible en esta grabación.",
+    "gesture_sample": "Muestra",
+    "gesture_fragment": "Fragmento del gesto",
     "eyebrow": "Verificación de evidencia",
     "title": "Verificar una grabación",
     "header_title": "Verificar",

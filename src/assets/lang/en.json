@@ -38,6 +38,12 @@
     }
   },
   "verify": {
+    "gesture_title": "Enhanced verification",
+    "gesture_manual": "The server issued this gesture at the recorder’s request. Compare the sample with the hand movement in the video. Watch how the hand covers details in the scene. If text on a document stays visible over the fingers, compare nearby frames. This may indicate a digital overlay.",
+    "gesture_shown": "Gesture shown at",
+    "gesture_unaligned": "The display time is unavailable in this recording.",
+    "gesture_sample": "Sample",
+    "gesture_fragment": "Gesture excerpt",
     "eyebrow": "Evidence verification",
     "title": "Verify a recording",
     "header_title": "Verify",

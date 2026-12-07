@@ -57,6 +57,7 @@ export class AdminThemesComponent implements OnInit {
     const settings = this.settings();
     if (!settings || !this.canSave()) return;
     this.saveState.set('saving');
+    this.siteTheme.saving.set(true);
     try {
       const { theme } = await firstValueFrom(this.api.setSiteTheme(this.selected()));
       this.siteTheme.apply(theme);
@@ -64,6 +65,8 @@ export class AdminThemesComponent implements OnInit {
       this.saveState.set('saved');
     } catch {
       this.saveState.set('error');
+    } finally {
+      this.siteTheme.saving.set(false);
     }
   }
 }

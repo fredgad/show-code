@@ -1,5 +1,4 @@
 import { Route } from '@angular/router';
-import { ProfileOverviewComponent } from '@pages';
 import { AuthGuard, pendingChangesGuard } from '@shared/guards';
 
 export const appRoutes: Route[] = [
@@ -43,7 +42,11 @@ export const appRoutes: Route[] = [
     path: 'profile',
     loadComponent: () => import('@pages').then(x => x.ProfileComponent),
     children: [
-      { path: '', component: ProfileOverviewComponent, pathMatch: 'full' },
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('../pages/profile/components/profile-overview.component').then(x => x.ProfileOverviewComponent)
+      },
       {
         path: 'vault',
         loadComponent: () => import('../pages/profile/vault/profile-vault.component').then(x => x.ProfileVaultComponent)

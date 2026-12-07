@@ -36,6 +36,8 @@
 }
 
 .brand-logo { flex: 0 0 auto; gap: .68rem; white-space: nowrap; color: var(--site-brand, inherit); }
+.brand-logo:empty { width: 32px; height: 30px; }
+:host(.landing-header) .brand-logo:empty { width: 140px; }
 .brand-logo img { display: block; object-fit: contain; }
 .page-title {
   min-width: 0;

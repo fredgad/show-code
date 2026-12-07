@@ -183,7 +183,20 @@ export interface CaptureManifestI {
 
 export type EvidenceCaptureSource = 'browser' | 'device_segments' | 'live_recovery' | 'camera_gateway' | 'camera_stream' | 'test_source';
 
+export interface CaptureGestureEventI {
+  id: string;
+  gesture: { id: string; imageSha256: string; mirror: boolean; instruction: Record<string, string> };
+  issuedAt: string;
+  displayAcknowledgedAt: string | null;
+  requestVideoOffsetMs: number | null;
+  receivedVideoOffsetMs: number | null;
+  displayVideoOffsetMs: number | null;
+  reviewStartMs: number | null;
+  reviewEndMs: number | null;
+}
+
 export interface EvidenceRecordI {
+  gestureChallenges?: CaptureGestureEventI[];
   captureManifest?: CaptureManifestI | null;
   captureSource?: EvidenceCaptureSource | null;
   uploadTiming?: {

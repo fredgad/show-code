@@ -1,8 +1,9 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LangEnum, LangTextI } from '@shared/interfaces';
-import { AuthService, FontScaleService, LangService } from '@shared/services';
+import { AuthService, FontScaleService, LangService, SiteThemeService } from '@shared/services';
 import { HeaderComponent } from './header.component';
 
 describe('HeaderComponent', () => {
@@ -11,7 +12,7 @@ describe('HeaderComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HeaderComponent],
+      imports: [HeaderComponent, HttpClientTestingModule],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: { isLoggedIn: () => false } },
@@ -23,6 +24,27 @@ describe('HeaderComponent', () => {
     fixture = TestBed.createComponent(HeaderComponent);
     fixture.detectChanges();
     menu = fixture.nativeElement.querySelector('details');
+  });
+
+  it('renders only the confirmed logo when the startup response arrives after a theme change', async () => {
+    fixture.componentRef.setInput('layout', 'landing');
+    fixture.detectChanges();
+    const themes = TestBed.inject(SiteThemeService);
+    const startup = themes.initialize();
+    expect(themes.initialize()).toBe(startup);
+    const pending = TestBed.inject(HttpTestingController).expectOne('/api/public/site-theme');
+    const brand = fixture.nativeElement.querySelector('.brand-logo') as HTMLElement;
+    expect(brand.querySelector('img')).toBeNull();
+    expect(brand.textContent?.trim()).toBe('');
+    expect(brand.getAttribute('aria-label')).toBe('Home');
+
+    const defaultTheme = themes.theme();
+    const wordmark = '/api/public/site-theme/logos/wildberries-wordmark.svg';
+    themes.apply({ ...defaultTheme, id: 'wildberries', wordmarkPath: wordmark });
+    pending.flush({ theme: defaultTheme });
+    await startup;
+    fixture.detectChanges();
+    expect(brand.querySelector('img')?.getAttribute('src')).toBe(wordmark);
   });
 
   it('keeps the menu open for clicks inside and dismisses it for outside clicks', () => {

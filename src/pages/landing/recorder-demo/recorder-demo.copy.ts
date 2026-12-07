@@ -9,6 +9,7 @@ export interface RecorderDemoCopy {
   immediate: string;
   settings: string;
   preview: string;
+  serverPrompt: string;
   starting: string;
   addPreset: string;
 }
@@ -23,6 +24,7 @@ export const RECORDER_DEMO_COPY: Record<LangEnum, RecorderDemoCopy> = {
     immediate: 'Сразу',
     settings: 'Настройки записи',
     preview: 'Превью',
+    serverPrompt: 'Задание с сервера',
     starting: 'Запуск трансляции…',
     addPreset: 'Добавить кнопку'
   },
@@ -35,6 +37,7 @@ export const RECORDER_DEMO_COPY: Record<LangEnum, RecorderDemoCopy> = {
     immediate: 'Right away',
     settings: 'Recording settings',
     preview: 'Preview',
+    serverPrompt: 'Server prompt',
     starting: 'Starting stream…',
     addPreset: 'Add button'
   },
@@ -47,6 +50,7 @@ export const RECORDER_DEMO_COPY: Record<LangEnum, RecorderDemoCopy> = {
     immediate: 'De inmediato',
     settings: 'Ajustes de grabación',
     preview: 'Vista previa',
+    serverPrompt: 'Instrucción del servidor',
     starting: 'Iniciando transmisión…',
     addPreset: 'Añadir botón'
   },
@@ -59,6 +63,7 @@ export const RECORDER_DEMO_COPY: Record<LangEnum, RecorderDemoCopy> = {
     immediate: 'Kohe',
     settings: 'Salvestamise seaded',
     preview: 'Eelvaade',
+    serverPrompt: 'Serveri juhis',
     starting: 'Ülekande käivitamine…',
     addPreset: 'Lisa nupp'
   },
@@ -71,6 +76,7 @@ export const RECORDER_DEMO_COPY: Record<LangEnum, RecorderDemoCopy> = {
     immediate: 'Անմիջապես',
     settings: 'Ձայնագրման կարգավորումներ',
     preview: 'Նախադիտում',
+    serverPrompt: 'Առաջադրանք սերվերից',
     starting: 'Հեռարձակումը մեկնարկում է…',
     addPreset: 'Ավելացնել կոճակ'
   }

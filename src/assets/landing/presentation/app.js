@@ -5,10 +5,20 @@ const APP_SCRIPT_URL = new URL(document.currentScript?.src || window.location.hr
 const APP_BASE_URL = new URL('.', APP_SCRIPT_URL).href;
 const PRESENTATION_PARAMS = new URLSearchParams(window.location.search);
 const IS_EMBEDDED = window.parent !== window && PRESENTATION_PARAMS.get('embed') === '1';
-const COVER_THEMES = new Map([
-  ['wildberries', { name: 'WB-запись', logoPath: 'assets/images/e-stream-wb.svg' }],
+const PRESENTATION_THEMES = new Map([
+  ['wildberries', {
+    name: 'wb запись',
+    logoPath: 'assets/images/wildberries-icon.svg',
+    wordmark: { path: 'assets/images/wildberries-wordmark.svg', viewBox: '-1 -1 338 52' },
+  }],
 ]);
-const COVER_THEME = COVER_THEMES.get(PRESENTATION_PARAMS.get('theme'));
+const PRESENTATION_THEME = PRESENTATION_THEMES.get(PRESENTATION_PARAMS.get('theme'));
+const BUILD_VERSION = APP_SCRIPT_URL.searchParams.get('v');
+const PRESENTATION_LOGO_URL = presentationAssetUrl(PRESENTATION_THEME?.logoPath ?? 'assets/images/e-stream-logotype.svg');
+const PRESENTATION_WORDMARK_URL = PRESENTATION_THEME?.wordmark
+  ? presentationAssetUrl(PRESENTATION_THEME.wordmark.path)
+  : null;
+
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const SWIPE_THRESHOLD_PX = 44;
 const SWIPE_AXIS_RATIO = 1.15;
@@ -46,6 +56,7 @@ void init();
 
 async function init() {
   syncViewportHeight();
+  applyThemeFavicon();
   state.language = detectLanguage();
   if (IS_EMBEDDED) {
     document.querySelector('.topbar')?.setAttribute('hidden', '');
@@ -65,13 +76,31 @@ async function init() {
   }
 }
 
+function presentationAssetUrl(path) {
+  const url = new URL(path, APP_BASE_URL);
+  if (BUILD_VERSION) url.searchParams.set('v', BUILD_VERSION);
+  return url.href;
+}
+
+function applyThemeFavicon() {
+  if (!PRESENTATION_THEME) return;
+
+  document.head.querySelectorAll('link[rel="icon"]').forEach(icon => icon.remove());
+  const icon = document.createElement('link');
+  icon.rel = 'icon';
+  icon.type = 'image/svg+xml';
+  icon.sizes.add('any');
+  icon.href = PRESENTATION_LOGO_URL;
+  document.head.append(icon);
+}
+
 function notifyHost(action) {
   if (IS_EMBEDDED) {
     window.parent.postMessage({
       type: 'e-stream-presentation',
       action,
       language: state.language,
-      title: COVER_THEME?.name,
+      title: PRESENTATION_THEME?.name,
     }, window.location.origin);
   }
 }
@@ -172,7 +201,7 @@ function render(options = {}) {
   document.documentElement.lang = content.locale || state.language;
   document.querySelector('.topbar')?.setAttribute('aria-label', content.ui?.languageLabel || 'Language');
   document.querySelector('.screen-nav')?.setAttribute('aria-label', content.ui?.screenNavigation || 'Screen navigation');
-  document.title = COVER_THEME?.name || content.meta?.title || 'E-stream';
+  document.title = PRESENTATION_THEME?.name || content.meta?.title || 'E-stream';
 
   if (refs.languageLabel) {
     refs.languageLabel.textContent = content.ui?.languageLabel || 'Language';
@@ -313,26 +342,30 @@ function renderScreen(screen, index, suppressAnimation = false) {
 }
 
 function renderHero(hero, headingId, index) {
-  if (index === 0 && COVER_THEME) {
-    const logoUrl = new URL(COVER_THEME.logoPath, APP_BASE_URL);
-    const version = APP_SCRIPT_URL.searchParams.get('v');
-    if (version) logoUrl.searchParams.set('v', version);
-    hero = {
-      ...hero,
-      brand: COVER_THEME.name,
-      logoAlt: COVER_THEME.name,
-      logoSrc: logoUrl.href,
-    };
-  }
-
+  const brand = PRESENTATION_THEME?.name ?? hero.brand;
   const keywords = (hero.keywords || [])
     .map(keyword => `<span class="hero__keyword">${escapeHtml(keyword)}</span>`)
     .join('');
   const keywordsVariantClass = (hero.keywords || []).length === 1 ? ' hero__keywords--statement' : '';
-  const logo = hero.logoSrc
-    ? renderHeroImageLogo(hero.logoSrc, hero.logoAlt, index)
+  const supportingCopy = `
+    <p class="hero__keywords${keywordsVariantClass}" aria-label="${escapeAttribute(hero.keywordsLabel)}">${keywords}</p>
+    ${hero.description ? `<p class="hero__description">${escapeHtml(hero.description)}</p>` : ''}
+  `;
+
+  if (PRESENTATION_WORDMARK_URL) {
+    return `
+      <div class="hero hero--wordmark">
+        ${renderHeroWordmark(headingId, brand)}
+        <div class="hero__copy">${supportingCopy}</div>
+      </div>
+    `;
+  }
+
+  const logoSrc = PRESENTATION_THEME ? PRESENTATION_LOGO_URL : hero.logoSrc;
+  const logo = logoSrc
+    ? renderHeroImageLogo(logoSrc, PRESENTATION_THEME?.name ?? hero.logoAlt, index)
     : renderHeroLogo(hero.logoAlt, `heroLogoTitle-${index}`, index);
-  const logoVariantClass = hero.logoSrc ? ' hero__logo--new' : '';
+  const logoVariantClass = logoSrc ? ' hero__logo--new' : '';
 
   return `
     <div class="hero">
@@ -341,18 +374,35 @@ function renderHero(hero, headingId, index) {
         <span class="hero__logo-shine" aria-hidden="true"></span>
       </div>
       <div class="hero__copy">
-        <h1 class="hero__brand" id="${headingId}">${escapeHtml(hero.brand)}</h1>
-        <p class="hero__keywords${keywordsVariantClass}" aria-label="${escapeAttribute(hero.keywordsLabel)}">${keywords}</p>
-        ${hero.description ? `<p class="hero__description">${escapeHtml(hero.description)}</p>` : ''}
+        <h1 class="hero__brand" id="${headingId}">${escapeHtml(brand)}</h1>
+        ${supportingCopy}
       </div>
     </div>
+  `;
+}
+
+function renderHeroWordmark(headingId, brand) {
+  const wordmarkUrl = escapeAttribute(PRESENTATION_WORDMARK_URL);
+  const viewBox = escapeAttribute(PRESENTATION_THEME.wordmark.viewBox);
+  return `
+    <h1 class="hero__logo hero__logo--new" id="${headingId}">
+      <span class="sr-only">${escapeHtml(brand)}</span>
+      <svg class="hero-logo" viewBox="${viewBox}" aria-hidden="true" focusable="false">
+        <g class="hero-new-logo__mark">
+          <use class="hero-wordmark__monogram" href="${wordmarkUrl}#monogram" />
+          <use class="hero-wordmark__label" href="${wordmarkUrl}#wordmark-label" />
+          <use class="hero-wordmark__dot" href="${wordmarkUrl}#record-dot" />
+        </g>
+      </svg>
+      <span class="hero__logo-shine" aria-hidden="true"></span>
+    </h1>
   `;
 }
 
 function renderHeroImageLogo(src, alt, index) {
   const logoPath = src.split(/[?#]/, 1)[0];
 
-  if (!logoPath.endsWith('e-stream-logotype.svg')) {
+  if (PRESENTATION_THEME || !logoPath.endsWith('e-stream-logotype.svg')) {
     return `<img class="hero-logo hero-logo--image" src="${escapeAttribute(src)}" alt="${escapeAttribute(alt || 'E-stream')}" />`;
   }
 
@@ -409,12 +459,22 @@ function renderHeroLogo(logoAlt, titleId, index) {
   `;
 }
 
+function renderSceneLogo(className, x, y, width, height, logoUrl = PRESENTATION_LOGO_URL) {
+  return `<image class="${className}" href="${escapeAttribute(logoUrl)}" x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" />`;
+}
+
+function renderSceneHeading(label, headingId) {
+  const name = PRESENTATION_THEME?.name;
+  const title = name ? label.replace('E-stream', () => name) : label;
+  return `<h2 class="sr-only" id="${headingId}">${escapeHtml(title)}</h2>`;
+}
+
 function renderSignalScene(scene, headingId) {
   const nodes = scene.nodes || {};
 
   return `
     <div class="signal-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream signal scene')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream signal scene', headingId)}
       <svg class="signal-scene__svg" viewBox="0 0 1000 640" role="img" aria-labelledby="${headingId}" focusable="false">
         <defs>
           <linearGradient id="scenePhoneGlass" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -452,7 +512,7 @@ function renderSignalScene(scene, headingId) {
           <rect class="signal-scene__phone-body" x="396" y="118" width="208" height="404" rx="42" />
           <rect class="signal-scene__phone-screen" x="416" y="150" width="168" height="332" rx="28" />
           <rect class="signal-scene__camera" x="464" y="166" width="72" height="8" rx="4" />
-          <image class="signal-scene__app-logo" href="assets/images/e-stream-logotype.svg" x="472" y="194" width="56" height="53" preserveAspectRatio="xMidYMid meet" aria-hidden="true" />
+          ${renderSceneLogo('signal-scene__app-logo', 472, 194, 56, 53)}
           ${scene.settingsIcon ? `
             <image class="signal-scene__settings-gear-art" href="${escapeAttribute(scene.settingsIcon)}" x="470" y="254" width="60" height="60" preserveAspectRatio="xMidYMid meet" aria-hidden="true" />
           ` : `
@@ -504,7 +564,7 @@ function renderEvidenceScene(scene, headingId) {
 
   return `
     <div class="evidence-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream evidence chain')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream evidence chain', headingId)}
       <svg class="evidence-scene__svg" viewBox="0 0 1120 640" role="img" aria-labelledby="${headingId}" focusable="false">
         <defs>
           <linearGradient id="${cardGradientId}" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -666,7 +726,7 @@ function renderOperatorScene(scene, headingId) {
 
   return `
     <div class="operator-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream operator console')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream operator console', headingId)}
       <svg class="operator-scene__svg" viewBox="0 0 1120 640" role="img" aria-labelledby="${headingId}" focusable="false">
         <defs>
           <linearGradient id="${headingId}-operatorPanel" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -686,9 +746,7 @@ function renderOperatorScene(scene, headingId) {
           <rect class="operator-scene__shell" width="1084" height="600" rx="40" />
           <g class="operator-scene__sidebar">
             <path class="operator-scene__sidebar-bg" d="M0 40 C0 18 18 0 40 0 H190 V600 H40 C18 600 0 582 0 560 Z" />
-            <circle class="operator-scene__sidebar-logo" cx="52" cy="54" r="24" />
-            <text class="operator-scene__sidebar-logo-text" x="52" y="63" text-anchor="middle">E</text>
-            <text class="operator-scene__sidebar-brand" x="88" y="61">E-stream</text>
+            ${renderSidebarBrand('operator-scene')}
             ${renderOperatorSidebarItem(scene.sidebarItems?.[0], 17, 132, true)}
             ${renderOperatorSidebarItem(scene.sidebarItems?.[1], 17, 186, false)}
             ${renderOperatorSidebarItem(scene.sidebarItems?.[2], 17, 240, false)}
@@ -737,6 +795,19 @@ function renderOperatorScene(scene, headingId) {
         ${scene.footer ? `<text class="operator-scene__footer" x="560" y="606" text-anchor="middle">${escapeHtml(scene.footer)}</text>` : ''}
       </svg>
     </div>
+  `;
+}
+
+function renderSidebarBrand(sceneClass) {
+  const fontSize = PRESENTATION_THEME ? 16 : 18;
+  const logo = PRESENTATION_THEME
+    ? renderSceneLogo(`${sceneClass}__sidebar-logo-image`, 35, 38, 34, 32)
+    : `<text class="${sceneClass}__sidebar-logo-text" x="52" y="63" text-anchor="middle">E</text>`;
+
+  return `
+    <circle class="${sceneClass}__sidebar-logo" cx="52" cy="54" r="24" />
+    ${logo}
+    <text class="${sceneClass}__sidebar-brand" x="88" y="61" font-size="${fontSize}">${escapeHtml(PRESENTATION_THEME?.name ?? 'E-stream')}</text>
   `;
 }
 
@@ -852,7 +923,7 @@ function renderRightsScene(scene, headingId) {
 
   return `
     <div class="rights-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream civic evidence contour')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream civic evidence contour', headingId)}
       <svg class="rights-scene__svg" viewBox="0 0 1120 640" role="img" aria-labelledby="${headingId}" focusable="false">
         <defs>
           <linearGradient id="${headingId}-rightsTransferGradient" gradientUnits="userSpaceOnUse" x1="452" y1="278" x2="514" y2="278">
@@ -872,9 +943,7 @@ function renderRightsScene(scene, headingId) {
           <rect class="rights-scene__shell" width="1084" height="600" rx="40" />
           <g class="rights-scene__sidebar">
             <path class="rights-scene__sidebar-bg" d="M0 40 C0 18 18 0 40 0 H190 V600 H40 C18 600 0 582 0 560 Z" />
-            <circle class="rights-scene__sidebar-logo" cx="52" cy="54" r="24" />
-            <text class="rights-scene__sidebar-logo-text" x="52" y="63" text-anchor="middle">E</text>
-            <text class="rights-scene__sidebar-brand" x="88" y="61">E-stream</text>
+            ${renderSidebarBrand('rights-scene')}
             ${renderRightsSidebarItem(scene.sidebarItems?.[0], 17, 132, true)}
             ${renderRightsSidebarItem(scene.sidebarItems?.[1], 17, 186, false)}
             ${renderRightsSidebarItem(scene.sidebarItems?.[2], 17, 240, false)}
@@ -1021,7 +1090,7 @@ function renderTrustScene(scene, headingId) {
 
   return `
     <div class="trust-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream trust principles')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream trust principles', headingId)}
       <svg class="trust-scene__svg" viewBox="0 0 1120 640" role="img" aria-labelledby="${headingId}" focusable="false">
         <text class="trust-scene__title" x="560" y="18" text-anchor="middle">${escapeHtml(scene.title || '')}</text>
         ${renderSvgCenteredLines(scene.subtitle || [], 560, 54, 'trust-scene__subtitle', 22)}
@@ -1045,7 +1114,9 @@ function renderTrustScene(scene, headingId) {
           <g class="trust-scene__center" transform="translate(405 220)">
             <g class="trust-scene__center-body">
               <rect class="trust-scene__center-card" width="310" height="202" rx="38" />
-              ${renderTrustLogo()}
+              ${PRESENTATION_WORDMARK_URL
+                ? renderSceneLogo('trust-scene__logo', 67, 45, 176, 30, PRESENTATION_WORDMARK_URL)
+                : renderSceneLogo('trust-scene__logo', 117, 24, 76, 72)}
               ${renderSvgCenteredLines([center.title, ...(center.lines || [])].filter(Boolean), 155, 132, 'trust-scene__center-claim', 23)}
             </g>
           </g>
@@ -1069,12 +1140,6 @@ function renderTrustPillar(pillar = {}, x, y, fromX, fromY, index = 0) {
   `;
 }
 
-function renderTrustLogo() {
-  return `
-    <image class="trust-scene__logo" href="assets/images/e-stream-logotype.svg" x="117" y="24" width="76" height="72" preserveAspectRatio="xMidYMid meet" aria-hidden="true" />
-  `;
-}
-
 function renderFutureScene(scene, headingId) {
   const left = scene.left || {};
   const center = scene.center || {};
@@ -1086,7 +1151,7 @@ function renderFutureScene(scene, headingId) {
 
   return `
     <div class="future-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream future safety environment')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream future safety environment', headingId)}
       <svg class="future-scene__svg" viewBox="0 0 1120 640" role="img" aria-labelledby="${headingId}" focusable="false">
         <defs>
           <linearGradient id="${headingId}-futureFlow" gradientUnits="userSpaceOnUse" x1="350" y1="210" x2="770" y2="210">
@@ -1248,10 +1313,12 @@ function renderFinalScene(scene, headingId) {
 
   return `
     <div class="final-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream final manifesto')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream final manifesto', headingId)}
       <svg class="final-scene__svg" viewBox="0 0 1120 640" role="img" aria-labelledby="${headingId}" focusable="false">
         ${renderFinalLogo()}
-        <text class="final-scene__title" x="560" y="210" text-anchor="middle">${escapeHtml(scene.title || '')}</text>
+        ${PRESENTATION_WORDMARK_URL ? '' : `
+          <text class="final-scene__title" x="560" y="210" text-anchor="middle">${escapeHtml(PRESENTATION_THEME?.name ?? scene.title ?? '')}</text>
+        `}
         ${renderSvgCenteredLines(scene.lines || [], 560, 244, 'final-scene__line', 28)}
 
         <g class="final-scene__words" transform="translate(${wordsX} 296)">
@@ -1276,6 +1343,13 @@ function renderFinalScene(scene, headingId) {
 }
 
 function renderFinalLogo() {
+  if (PRESENTATION_WORDMARK_URL) {
+    return renderSceneLogo('final-scene__logo', 345, 132, 430, 66, PRESENTATION_WORDMARK_URL);
+  }
+  if (PRESENTATION_THEME) {
+    return renderSceneLogo('final-scene__logo', 497, 46, 126, 120);
+  }
+
   return `
     <svg class="final-scene__logo" x="497" y="46" width="126" height="120" viewBox="0 0 47.892151 45.393356" aria-hidden="true" focusable="false">
       <g transform="translate(-89.95833 -84.931249)">
@@ -1381,7 +1455,7 @@ function renderHandSignalScene(scene, headingId) {
 
   return `
     <div class="hand-signal-scene">
-      <h2 class="sr-only" id="${headingId}">${escapeHtml(scene.ariaLabel || 'E-stream hand signal scene')}</h2>
+      ${renderSceneHeading(scene.ariaLabel || 'E-stream hand signal scene', headingId)}
       <svg class="hand-signal-scene__svg" viewBox="0 0 ${state.language === 'hy' ? 1180 : 1120} 640" role="img" aria-labelledby="${headingId}" focusable="false">
         <defs>
           <linearGradient id="${gradientId}" x1="0%" y1="0%" x2="100%" y2="100%">

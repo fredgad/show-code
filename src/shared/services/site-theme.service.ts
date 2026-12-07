@@ -24,7 +24,10 @@ type PaletteRole = keyof typeof colorProperties;
 export interface SiteTheme {
   id: string;
   label: string;
+  brandName?: string;
   logoPath: string;
+  iconPath?: string;
+  wordmarkPath?: string;
   colors: Partial<Record<PaletteRole, string>>;
 }
 
@@ -44,21 +47,31 @@ export class SiteThemeService {
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly activeTheme = signal(defaultSiteTheme);
+  private readonly activeTheme = signal<SiteTheme | null>(null);
+  private startup?: Promise<void>;
+  readonly saving = signal(false);
 
-  readonly theme = this.activeTheme.asReadonly();
+  readonly brandReady = computed(() => this.activeTheme() !== null && !this.saving());
+  readonly theme = computed(() => this.activeTheme() ?? defaultSiteTheme);
+  readonly brandName = computed(() => this.theme().brandName ?? defaultSiteTheme.label);
   readonly logoPath = computed(() => this.theme().logoPath);
+  readonly iconPath = computed(() => this.theme().iconPath ?? this.logoPath());
 
-  async initialize(): Promise<void> {
-    if (!this.browser) return;
+  initialize(): Promise<void> {
+    return this.startup ??= this.browser ? this.loadInitialTheme() : Promise.resolve();
+  }
+
+  private async loadInitialTheme(): Promise<void> {
     try {
       const http = new HttpClient(this.injector.get(HttpBackend));
       const { theme } = await firstValueFrom(http.get<{ theme: SiteTheme }>(
         `${APP_API_URL}/api/public/site-theme`
       ).pipe(timeout(2000)));
-      this.apply(theme);
+      if (!this.activeTheme()) this.apply(theme);
     } catch {
-      // Keep the built-in theme if the API is unavailable during startup.
+      // The built-in theme also serves offline visits.
+    } finally {
+      if (!this.activeTheme()) this.apply(defaultSiteTheme);
     }
   }
 
@@ -76,8 +89,14 @@ export class SiteThemeService {
       'content', root.style.getPropertyValue('--site-brand') || '#003366'
     );
 
-    this.applyFavicon(theme);
-    this.activeTheme.set(theme);
+    const { iconPath, wordmarkPath } = theme;
+    const activeTheme: SiteTheme = {
+      ...theme,
+      iconPath: iconPath && logoPathPattern.test(iconPath) ? iconPath : undefined,
+      wordmarkPath: wordmarkPath && logoPathPattern.test(wordmarkPath) ? wordmarkPath : undefined,
+    };
+    this.applyFavicon(activeTheme);
+    this.activeTheme.set(activeTheme);
   }
 
   private applyFavicon(theme: SiteTheme): void {
@@ -97,7 +116,7 @@ export class SiteThemeService {
     icon.id = 'site-theme-favicon';
     icon.rel = 'icon';
     icon.type = 'image/svg+xml';
-    icon.href = theme.logoPath;
+    icon.href = theme.iconPath ?? theme.logoPath;
     icon.setAttribute('sizes', 'any');
     if (!themedIcon) head.append(icon);
   }

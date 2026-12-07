@@ -64,7 +64,7 @@ export const appConfig: ApplicationConfig = {
 
     {
       provide: APP_INITIALIZER,
-      useFactory: (themes: SiteThemeService) => () => themes.initialize(),
+      useFactory: (themes: SiteThemeService) => () => { void themes.initialize(); },
       deps: [SiteThemeService],
       multi: true
     },

@@ -8,6 +8,7 @@
 
 .overflow-marquee {
   display: block;
+  font: inherit;
   width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -15,7 +16,8 @@
 }
 
 .overflow-marquee_track {
-  display: inline-block;
+  display: block;
+  font: inherit;
   width: max-content;
   min-width: max-content;
   white-space: nowrap;
@@ -24,9 +26,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .overflow-marquee_track {
-    display: block;
     width: 100%;
     min-width: 0;
+    white-space: var(--marquee-static-white-space, nowrap);
+    overflow-wrap: anywhere;
     overflow: hidden;
     text-overflow: ellipsis;
     transform: none !important;

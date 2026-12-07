@@ -4,6 +4,7 @@ import { PROFILE_NAVIGATION } from '../../../pages/profile/profile-navigation';
 const label = (ENG: string, RUS: string, ESP: string, EST: string, ARM: string): LangTextI => ({ ENG, RUS, ESP, EST, ARM });
 
 export const HEADER_TEXT = {
+  home: label('Home', 'Главная', 'Inicio', 'Avaleht', 'Գլխավոր'),
   menu: label('Menu', 'Меню', 'Menú', 'Menüü', 'Ընտրացանկ'),
   navigation: label('Main navigation', 'Основная навигация', 'Navegación principal', 'Põhinavigeerimine', 'Հիմնական ընտրացանկ'),
   how: label('How it works', 'Как это работает', 'Cómo funciona', 'Kuidas see töötab', 'Ինչպես է աշխատում'),

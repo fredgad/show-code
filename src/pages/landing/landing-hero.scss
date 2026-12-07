@@ -2,19 +2,26 @@
 
 .hero {
   --hero-background: var(--site-deep, #182d44);
-  --hero-content-inset: clamp(1.5rem, 5vw, 4.5rem);
+  --recorder-aspect: 2.04;
+  --recorder-width: clamp(11rem, min(19vw, (100svh - 19rem) / var(--recorder-aspect)), 15.75rem);
+  --recorder-height: calc(var(--recorder-width) * var(--recorder-aspect));
+  --desktop-recorder-width: calc(var(--recorder-width) * 1.1);
+  --volume-key-ratio: 0.4;
+  --shortcut-gap: clamp(0.8rem, 1.5vw, 1.4rem);
+  --shortcut-width: clamp(6.5rem, 13.5vw, 11.75rem);
+  --shortcut-anchor: calc(var(--recorder-height) * var(--volume-key-ratio) + 1rem);
+  display: grid;
+  gap: clamp(0.75rem, 1.25vw, 1.1rem);
+  padding-block-start: clamp(0.35rem, 0.8vw, 0.8rem);
+}
+
+.hero-stage {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-areas:
-    '. preview'
-    'copy preview'
-    'actions preview'
-    '. preview';
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  grid-template-rows: minmax(var(--hero-content-inset), 1fr) auto auto minmax(var(--hero-content-inset), 1fr);
+  grid-template-areas: 'caption preview';
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  min-height: clamp(33rem, 44vw, 40rem);
   overflow: hidden;
   border-radius: 1.2rem;
   color: #fffdf7;
@@ -37,7 +44,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 51% 64%;
+  object-position: center;
 }
 .hero-media video {
   display: block;
@@ -46,74 +53,79 @@
 .hero-media video.is-visible {
   opacity: 1;
 }
+.hero-media [hidden] {
+  display: none;
+}
 .hero-media::after {
+  z-index: 3;
   content: '';
   background: linear-gradient(90deg, #071828f5, #0a1c2ce6 23%, #091a2c7d 48%, #0b1c2d0a 76%),
     linear-gradient(0deg, #091826a8, transparent 35%);
 }
 
-.hero-copy,
-.hero-actions {
-  width: min(100%, 46rem);
-  padding-inline: var(--hero-content-inset) 0.65rem;
-}
 .hero-copy {
-  grid-area: copy;
+  display: grid;
+  gap: 0.25rem;
 }
 .hero-label {
-  color: var(--site-action, #d2deea);
+  color: var(--muted);
   font-size: 0.88rem;
   font-weight: 570;
   line-height: 1.35;
   text-wrap: balance;
 }
-.hero h1 {
-  margin-block: 1.15rem 1.25rem;
-  font-size: clamp(3.35rem, 6.05vw, 6.15rem);
+.hero-heading {
+  font-size: clamp(2.3rem, 4.6vw, 4.25rem);
   font-weight: 730;
   line-height: 0.99;
   letter-spacing: -0.065em;
   text-wrap: balance;
 }
-.hero-description {
-  max-width: 28rem;
-  color: #edf0f2;
-  font-size: clamp(1.06rem, 1.7vw, 1.28rem);
-  line-height: 1.55;
-}
 .hero-actions {
-  grid-area: actions;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.65rem;
-  margin-top: 1.75rem;
+}
+.hero-actions .hero-verify, .hero-actions .film-toggle {
+  color: var(--ink);
+  border-color: var(--line);
+  background: var(--paper);
+}
+.hero-actions :is(.hero-verify, .film-toggle):hover {
+  background: var(--site-tint-hover, #eeefeb);
 }
 
 .hero-preview {
   grid-area: preview;
   display: grid;
   place-items: center;
-  padding-block: clamp(1.5rem, 5vw, 3.5rem);
+  padding-block: clamp(1rem, 1.5vw, 1.75rem);
+  padding-inline-start: clamp(0.8rem, 1.7vw, 1.6rem);
+  // Expand equally to either side of the phone's original center.
+  padding-inline-end: calc(clamp(1.5rem, 6.65vw, 6.625rem) - (var(--desktop-recorder-width) - var(--recorder-width)) / 2);
   pointer-events: none;
 }
 
 .recorder-showcase {
-  --volume-key-position: 40%;
+  --volume-key-position: calc(100% * var(--volume-key-ratio));
   --volume-key-height: 1.45rem;
   position: relative;
   display: grid;
-  justify-items: center;
+  grid-template-columns: var(--shortcut-width) var(--desktop-recorder-width);
+  grid-template-rows: var(--shortcut-anchor) auto;
+  column-gap: var(--shortcut-gap);
+  align-items: start;
 }
 
 .recorder {
   --frame-radius: clamp(1.6rem, 3vw, 2.15rem);
   --bezel: 0.3rem;
-  --recorder-aspect: 2.04;
-  --recorder-width: clamp(10.25rem, 17.5vw, 14.5rem);
+  grid-area: 1 / 2 / span 2;
   position: relative;
   display: grid;
-  width: var(--recorder-width);
-  aspect-ratio: 1 / var(--recorder-aspect);
+  width: 100%;
+  height: var(--recorder-height);
   border: var(--bezel) solid #18242e;
   border-radius: var(--frame-radius);
   box-shadow: 0 0 0 1px #bccee780, 0 1.4rem 3.3rem #05101cbf;
@@ -138,19 +150,17 @@
 }
 
 .recorder-shortcut {
-  --leader-color: #fffdf7ba;
-  position: absolute;
-  inset: calc(var(--volume-key-position) + 0.68rem) calc(100% + 0.8rem) auto auto;
-  width: max-content;
-  max-width: 11rem;
-  padding-bottom: 0.3rem;
-  transform: translateY(-100%);
-  border-bottom: 1px solid var(--leader-color);
+  position: relative;
+  grid-area: 2 / 1;
+  justify-self: end;
+  width: min(100%, var(--shortcut-width));
+  min-width: 0;
   color: #fffdf7;
-  font-size: 0.78rem;
+  font-size: clamp(0.78rem, 1.14vw, 1.04rem);
   font-weight: 670;
   line-height: 1.38;
-  text-align: end;
+  text-align: start;
+  text-wrap: pretty;
   text-shadow: 0 1px 3px #071828, 0 0 0.55rem #071828;
 }
 
@@ -159,29 +169,14 @@
 }
 
 .recorder-shortcut-label,
-.recorder-shortcut-setup {
+.recorder-shortcut-platform {
   color: #fffdf7dc;
-  font-size: 0.69rem;
+  font-size: clamp(0.69rem, 1vw, 0.9rem);
   font-weight: 540;
 }
 
-.recorder-shortcut-gesture {
-  white-space: nowrap;
-}
-
-.recorder-shortcut-setup {
+.recorder-shortcut-platform {
   margin-top: 0.13rem;
-}
-
-.recorder-shortcut::after {
-  position: absolute;
-  inset: auto auto -1px 100%;
-  width: 1.05rem;
-  height: 1px;
-  transform: rotate(-41deg);
-  transform-origin: left center;
-  background: var(--leader-color);
-  content: '';
 }
 
 .recorder::before {
@@ -214,25 +209,12 @@
   background: #182d44;
 }
 
-.recorder-camera,
-.recorder-camera canvas,
-.recorder-camera::after {
-  position: absolute;
-  inset: 0;
+.recorder-screen org-overflow-marquee {
+  --marquee-static-white-space: normal;
+  width: auto;
+  text-align: start;
 }
-.recorder-camera {
-  z-index: -1;
-}
-.recorder-camera canvas {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: left center;
-}
-.recorder-camera::after {
-  content: '';
-  background: linear-gradient(0deg, #071320e8, #07132028 39%, transparent 67%);
-}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-media video {
     transition: opacity 0.18s ease-out;
@@ -240,143 +222,128 @@
 }
 .film-toggle {
   @include site-theme.film-toggle;
-  inset: auto 0.85rem 0.85rem auto;
-  pointer-events: auto;
-}
-.hero :focus-visible {
-  outline-color: #ffdfa5;
-}
-
-@media (max-width: 83rem) {
-  .recorder-shortcut {
-    position: relative;
-    inset: auto;
-    margin-top: 1.1rem;
-    padding-bottom: 0;
-    transform: none;
-    border: 0;
-    text-align: center;
-  }
-
-  .recorder-shortcut::after {
-    inset: auto auto calc(100% + 0.2rem) 50%;
-    width: 1px;
-    height: 0.65rem;
-    transform: none;
-  }
+  position: static;
+  margin-inline-start: auto;
 }
 
 @media (max-width: 44rem) {
   .hero {
-    --hero-content-inset: clamp(1rem, 5vw, 1.25rem);
-    grid-template-areas: 'copy' 'preview' 'actions';
+    --preview-inline-inset: clamp(1rem, 5vw, 1.25rem);
+    --preview-block-inset: clamp(0.65rem, 2.8vw, 1.15rem);
+    --recorder-width: clamp(8rem, min(44vw, (100svh - 18rem) / var(--recorder-aspect)), 12.5rem);
+    --shortcut-gap: 1.15rem;
+    --shortcut-width: 9.5rem;
+    --caption-max-width: 19rem;
+    --action-gap: 0.75rem;
+    grid-template-areas: 'copy' 'stage' 'actions';
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    min-height: auto;
-    border-radius: 0.95rem;
-  }
-  .hero-copy,
-  .hero-actions {
-    width: 100%;
-    padding-inline: var(--hero-content-inset);
+    gap: 0;
   }
   .hero-copy {
-    padding-block: clamp(1rem, 4vw, 1.5rem) 0.65rem;
+    grid-area: copy;
+    padding: clamp(0.5rem, 2.3vw, 0.875rem) 0.5rem 0.25rem var(--preview-inline-inset);
+    border-radius: 0.95rem 0.95rem 0 0;
+    background: var(--hero-background);
+    color: #fff;
   }
-  .hero h1 {
-    font-size: clamp(2.3rem, 8.2vw, 3.85rem);
-    margin-block: 0.55rem 0.6rem;
+  .hero-stage {
+    grid-area: stage;
+    grid-template-areas: 'intro intro' 'shortcut shortcut';
+    grid-template-columns: minmax(0, 1fr) calc(var(--recorder-width) + var(--preview-inline-inset));
+    grid-template-rows: minmax(calc(var(--preview-block-inset) + var(--shortcut-anchor)), auto) auto;
+    border-radius: 0 0 0.95rem 0.95rem;
+  }
+  .hero-heading {
+    font-size: clamp(1.85rem, 7.35vw, 2.3rem);
+    line-height: 1.03;
+    letter-spacing: -0.052em;
   }
   .hero-label {
-    font-size: 0.82rem;
-  }
-  .hero-description {
-    font-size: 1.02rem;
-    line-height: 1.45;
+    color: #d6e1ed;
+    font: 400 clamp(0.75rem, 3.1vw, 0.875rem) / 1.35 Arial, sans-serif;
+    letter-spacing: -0.012em;
   }
   .hero-actions {
-    justify-content: center;
-    margin-top: 0;
-    padding-block: 0.65rem 1.1rem;
+    grid-area: actions;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    gap: clamp(0.5rem, 2vw, 0.7rem);
+    margin-block-start: var(--action-gap);
   }
   .hero-actions .button {
-    width: min(100%, 26rem);
+    min-width: 0;
+    padding-inline: clamp(0.5rem, 2vw, 1.1rem);
     text-align: center;
   }
   .hero-media {
     position: relative;
-    grid-area: preview;
+    grid-area: intro-start / 1 / shortcut-end / -1;
     align-self: stretch;
     inset: auto;
-  }
-  .hero-media img,
-  .hero-media video {
-    left: auto;
-    width: min(185%, 61rem);
-    max-width: none;
-    object-position: right min(0px, 50% + 3rem);
   }
   .hero-media::after {
     top: -2px;
     background: linear-gradient(180deg, var(--hero-background), transparent 15%, transparent 80%, var(--hero-background));
   }
   .hero-preview {
-    position: relative;
-    padding: clamp(0.65rem, 2.8vw, 1.15rem) clamp(0.875rem, 4vw, 1.75rem);
+    grid-area: shortcut;
+    align-self: start;
+    margin-block-start: calc(0px - var(--shortcut-anchor));
+    padding: 0 var(--preview-inline-inset) var(--preview-block-inset);
   }
   .recorder-showcase {
     width: 100%;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    justify-items: end;
-    column-gap: 1.15rem;
+    grid-template-columns: minmax(0, 1fr) var(--recorder-width);
   }
   .recorder {
-    --recorder-width: clamp(8rem, min(43vw, (100svh - 19rem) / var(--recorder-aspect)), 12rem);
-    grid-area: 1 / 2;
     font-size: clamp(0.48rem, var(--recorder-width) / 17, 0.59rem);
   }
-  .recorder-shortcut {
-    grid-area: 1 / 1;
-    inset: calc(var(--volume-key-position) - 1.1rem) auto auto;
-    max-width: min(11rem, 100%);
-    margin-top: 0;
-    padding-bottom: 0.3rem;
-    transform: translateY(-100%);
-    border-bottom: 1px solid var(--leader-color);
-    text-align: end;
-    text-wrap: balance;
+}
+
+@media (min-width: 23.4375rem) and (max-width: 44rem) and (min-height: 34rem) {
+  .hero { --playback-clearance: 3.25rem; }
+  .recorder-shortcut { margin-block-end: var(--playback-clearance); }
+  .hero-actions { display: contents; }
+  .hero-actions .button-primary {
+    grid-area: actions;
+    margin-block-start: var(--action-gap);
   }
-  .recorder-shortcut-gesture {
-    white-space: normal;
+  .hero-actions .film-toggle {
+    grid-area: stage;
+    place-self: end start;
+    z-index: 1;
+    margin: 0 0 var(--preview-block-inset) var(--preview-inline-inset);
+    color: #fff;
+    border-color: #ffffff80;
+    background: #122334de;
   }
-  .recorder-shortcut::after {
-    inset: auto auto -1px 100%;
-    width: 1.6rem;
-    height: 1px;
-    transform: rotate(46deg);
+  .hero-actions .film-toggle:hover { background: #223a52; }
+  .hero-actions .film-toggle:focus-visible { outline-color: #ffdfa5; }
+}
+
+@media (max-width: 23.4rem) {
+  .hero-label {
+    font-family: 'Arial Narrow', 'Avenir Next Condensed', 'Roboto Condensed', sans-serif-condensed, Arial, sans-serif;
+    font-size: clamp(0.76rem, 3.8vw, 0.82rem);
   }
-  .film-toggle {
-    inset: auto auto 0.6rem 0.6rem;
+  .hero-stage {
+    grid-template: 'preview' auto 'caption' auto / minmax(0, 1fr);
+  }
+  .hero-media {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+  .hero-preview {
+    grid-area: preview;
+    margin: 0;
+    padding-block: var(--preview-block-inset) 0;
   }
 }
 
-@media (max-width: 30rem) {
-  .hero h1 {
-    font-size: clamp(1.95rem, 9vw, 2.45rem);
-    line-height: 1.03;
-    letter-spacing: -0.052em;
+@media (max-width: 23.4rem) and (max-height: 38rem) {
+  .hero {
+    --recorder-width: clamp(8rem, min(44vw, (100svh - 19.25rem) / var(--recorder-aspect)), 12.5rem);
+    --action-gap: 0.45rem;
+    padding-block-start: 0;
   }
-}
-
-@media (max-width: 30rem) and (max-height: 40rem) {
-  .hero-copy {
-    padding-block: 0.875rem 0.35rem;
-  }
-  .hero h1 {
-    margin-block: 0.45rem 0.5rem;
-  }
-  .hero-description {
-    line-height: 1.4;
-  }
+  .hero-copy { padding-block: 0.375rem 0.1rem; }
 }

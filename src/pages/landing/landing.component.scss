@@ -88,6 +88,7 @@ button {
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
+.brand:empty { min-width: 140px; min-height: 28px; }
 .brand-mark {
   object-fit: contain;
 }

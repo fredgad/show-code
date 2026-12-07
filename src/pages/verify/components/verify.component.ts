@@ -9,6 +9,7 @@ import { EvidenceCaptureSource, EvidenceLocationI, EvidenceVerificationStatus, E
 import { EvidenceService, LangService } from '@shared/services';
 import { PROFILE_TEXT } from '../../profile/profile.text';
 import { TEXT_VERIFY, VerifyTextKey } from '../common/verify.text';
+import { VerifyGesturesComponent } from './verify-gestures.component';
 
 type VerifyFileKind = 'mp4' | 'package';
 type VerificationSource = 'file' | 'url';
@@ -26,6 +27,7 @@ type EvidencePackagePayload = {
   evidenceId: string | null;
   manifest: Record<string, unknown>;
   videoFile: File;
+  packageSample: (hash: string) => Blob | undefined;
 };
 
 const STATUS_TITLE_KEYS: Record<EvidenceVerificationStatus, VerifyTextKey> = {
@@ -57,7 +59,7 @@ const REMOTE_FILE_TIMEOUT_MS = 5 * 60 * 1000;
 @Component({
   selector: 'org-verify',
   standalone: true,
-  imports: [NgTemplateOutlet, HeaderComponent],
+  imports: [NgTemplateOutlet, HeaderComponent, VerifyGesturesComponent],
   templateUrl: './verify.component.html',
   styleUrls: [
     './verify.component.scss',
@@ -85,6 +87,9 @@ export class VerifyComponent {
   public readonly support = computed(() => this.langService.resolveText(PROFILE_TEXT.support));
   public selectedFile: File | null = null;
   public verifiedFileName = '';
+  public gestureVideoFile: File | null = null;
+  public gesturePackageSample?: (hash: string) => Blob | undefined;
+  public gestureReviewOpen = false;
   public isDragging = false;
   public isProcessing = false;
   public errorMessage = '';
@@ -269,6 +274,9 @@ export class VerifyComponent {
   }
 
   private resetResult(): void {
+    this.gestureVideoFile = null;
+    this.gestureReviewOpen = false;
+    this.gesturePackageSample = undefined;
     this.extractedEvidenceId = null;
     this.lastHashHex = '';
     this.verifyResult = null;
@@ -367,6 +375,7 @@ export class VerifyComponent {
         evidenceId: await this.extractEvidenceId(file),
         manifest: null,
         videoFile: file,
+        packageSample: undefined,
       };
     const fileHashHex = await this.computeFileHashHex(target.videoFile);
 
@@ -383,6 +392,10 @@ export class VerifyComponent {
         packageType: fileKind === 'package' ? 'estream_zip' : 'mp4',
       })
     );
+    if (this.verifyResult?.status === 'valid' && this.verifyResult.evidence?.gestureChallenges?.length) {
+      this.gestureVideoFile = target.videoFile;
+      this.gesturePackageSample = target.packageSample;
+    }
   }
 
   private normalizeSourceUrl(value: string): string {
@@ -520,6 +533,12 @@ export class VerifyComponent {
       evidenceId,
       manifest,
       videoFile,
+      packageSample: hash => {
+        const entry = entries.get(`gestures/${hash}.webp`);
+        if (!entry || entry.compressionMethod !== 0 || entry.compressedSize !== entry.uncompressedSize ||
+            entry.dataStart + entry.compressedSize > file.size) return undefined;
+        return file.slice(entry.dataStart, entry.dataStart + entry.compressedSize, 'image/webp');
+      },
     };
   }
 

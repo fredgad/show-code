@@ -10,12 +10,23 @@ import {
   ViewChild,
   ViewChildren,
   afterNextRender,
+  computed,
   inject,
   signal
 } from '@angular/core';
 import type { LandingTransferCopy } from '../landing.copy';
 
 type Connection = 'online' | 'offline' | 'restored';
+type Delivery = 'single' | 'backlog';
+
+interface ServerRecording {
+  id: number;
+  frames: readonly number[];
+  phase: 'receiving' | 'signing' | 'ready';
+}
+
+const singleDeliveries = 3;
+const postBatchDeliveries = 2;
 
 interface Position {
   left: number;
@@ -38,46 +49,46 @@ interface Flight extends Pose {
 
 const initialFrames = [1, 0];
 const queueDepths = [1, .78, .60, .45, .33];
+const recoveryBatchSize = queueDepths.length - 1;
 const timing = {
-  startHold: 1050,
+  introHold: 400,
   frameInterval: 1450,
   approach: 300,
   focus: 155,
   refillGap: 240,
   refillGlide: 650,
-  refillDeparture: 950,
   disconnectLead: 120,
   reconnectNotice: 345,
   singleFlight: 1320,
   backlogFlight: 1130,
   backlogGap: 64,
+  stopDuringCapture: 240,
+  pressPulse: 600,
+  pressSettle: 100,
+  signing: 1000,
+  readyHold: 2000,
   receipt: 350
 };
 const offlineAdditions = queueDepths.length - initialFrames.length;
-const backlogTailDelay = (queueDepths.length - 1) * timing.backlogGap;
-// Refill from the left once the tail of the batch has moved toward the right edge.
-const batchRefillDelay = backlogTailDelay + timing.backlogFlight * .35;
 const refillGlide = Math.max(timing.refillGlide, timing.approach + timing.refillGap);
-const refillDeparture = Math.max(
-  timing.refillDeparture,
-  refillGlide,
-  backlogTailDelay + timing.backlogFlight - batchRefillDelay + 100
-);
 const frameInterval = Math.max(
   timing.frameInterval,
   timing.singleFlight + timing.disconnectLead,
-  timing.approach * 2,
-  timing.approach + timing.reconnectNotice + batchRefillDelay
+  timing.backlogFlight + (recoveryBatchSize - 1) * timing.backlogGap + timing.disconnectLead,
+  timing.approach + timing.reconnectNotice
 );
 // Fit the connection notice and batch launch between two frame arrivals.
-const lastOfflineHold = frameInterval - timing.reconnectNotice - batchRefillDelay;
+const lastOfflineHold = frameInterval - timing.reconnectNotice;
+// The press straddles the next lens frame, so capture keeps its normal cadence.
+const pressDuration = timing.pressPulse + timing.pressSettle;
+const stopPressLead = pressDuration - timing.stopDuringCapture;
 const visibleThreshold = 0.3;
 
 @Component({
-  selector: 'section[orgTransferDemo]',
+  selector: 'org-transfer-demo',
   standalone: true,
   templateUrl: './transfer-demo.component.html',
-  styleUrl: './transfer-demo.component.scss',
+  styleUrls: ['./transfer-demo.component.scss', './phone-controls.scss', './server-records.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TransferDemoComponent {
@@ -85,6 +96,7 @@ export class TransferDemoComponent {
 
   @ViewChild('stage', { static: true }) private stage!: ElementRef<HTMLElement>;
   @ViewChild('queue', { static: true }) private queue!: ElementRef<HTMLElement>;
+  @ViewChild('wire', { static: true }) private wire!: ElementRef<HTMLElement>;
   @ViewChild('receiver', { static: true }) private receiver!: ElementRef<HTMLElement>;
   @ViewChild('receiverSlot', { static: true }) private receiverSlot!: ElementRef<HTMLElement>;
   @ViewChild('receiverLights', { static: true }) private receiverLights!: ElementRef<HTMLElement>;
@@ -92,10 +104,17 @@ export class TransferDemoComponent {
 
   public readonly spriteFrames = 6;
   public readonly queueDepths = queueDepths;
-  public readonly frames = signal(initialFrames);
+  public readonly frames = signal<number[]>([]);
   public readonly flights = signal<Flight[]>([]);
   public readonly connection = signal<Connection>('online');
-  public readonly receipt = signal<'part' | 'backlog' | null>(null);
+  public readonly recorderAction = signal<'press-start' | 'start' | 'press-stop' | 'stop' | null>(null);
+  public readonly capturing = computed(() => this.recorderAction() === 'start' || this.recorderAction() === 'press-stop');
+  public readonly pressPulseMs = timing.pressPulse;
+  public readonly partsThroughBacklog = singleDeliveries + queueDepths.length;
+  public readonly partsPerRecording = singleDeliveries + recoveryBatchSize + postBatchDeliveries;
+  public readonly visibleRecordingLimit = 3;
+  public readonly records = signal<ServerRecording[]>([]);
+  public readonly currentRecord = computed<ServerRecording | undefined>(() => this.records()[0]);
   public readonly reducedMotion = signal(false);
   public readonly started = signal(false);
   public readonly playRequested = signal(false);
@@ -110,25 +129,53 @@ export class TransferDemoComponent {
   private autoStartPending = true;
   private pageActive = true;
   private disposed = false;
-  private nextFrame = initialFrames.length;
+  private nextFrame = 0;
   private phaseIndex = 0;
+  private sendingRecordId = 0;
   private clock?: Animation;
 
   private readonly phases = [
-    { duration: frameInterval, change: (startTime?: number) => this.send(false, startTime) },
-    { duration: frameInterval, change: (startTime?: number) => this.send(false, startTime) },
-    { duration: frameInterval - timing.disconnectLead, change: (startTime?: number) => this.send(false, startTime) },
+    { duration: pressDuration, change: () => this.recorderAction.set('press-start') },
+    {
+      duration: refillGlide,
+      change: (startTime?: number) => {
+        this.recorderAction.set('start');
+        this.sendingRecordId++;
+        this.renderFrames(this.capturePair(), [], refillGlide, startTime);
+      }
+    },
+    ...Array.from({ length: singleDeliveries }, (_, index) => ({
+      duration: index === singleDeliveries - 1 ? frameInterval - timing.disconnectLead : frameInterval,
+      change: (startTime?: number) => this.send('single', startTime)
+    })),
     { duration: timing.disconnectLead, change: () => this.connection.set('offline') },
     ...Array.from({ length: offlineAdditions }, (_, index) => ({
       duration: index === offlineAdditions - 1 ? lastOfflineHold : frameInterval,
       change: () => this.captureFrame()
     })),
     { duration: timing.reconnectNotice, change: () => this.connection.set('restored') },
-    { duration: batchRefillDelay + refillDeparture, change: (startTime?: number) => this.send(true, startTime) }
+    { duration: frameInterval, change: (startTime?: number) => this.send('backlog', startTime) },
+    ...Array.from({ length: postBatchDeliveries }, (_, index) => ({
+      duration: index === postBatchDeliveries - 1 ? frameInterval - stopPressLead : frameInterval,
+      change: (startTime?: number) => this.send('single', startTime)
+    })),
+    { duration: stopPressLead, change: () => this.recorderAction.set('press-stop') },
+    { duration: timing.stopDuringCapture, change: (startTime?: number) => this.captureFrame(startTime) },
+    { duration: timing.signing, change: () => {
+      this.recorderAction.set('stop');
+      this.frames.set([]);
+      this.focusing.set(false);
+      this.setRecordingPhase('signing');
+    } },
+    { duration: timing.readyHold, change: () => this.setRecordingPhase('ready') }
   ];
 
   constructor() {
     afterNextRender(() => this.bindPlayback());
+  }
+
+  public get idleLabel(): string {
+    return this.currentRecord() ? this.copy.stopped : this.copy.readyToRecord;
   }
 
   public get playbackLabel(): string {
@@ -154,8 +201,9 @@ export class TransferDemoComponent {
     if (!browser) return;
 
     const motionPreference = browser.matchMedia('(prefers-reduced-motion: reduce)');
+    const canAnimate = typeof stage.animate === 'function' && browser.CSS?.supports('offset-path', 'path("M 0 0 L 1 1")');
     const applyMotionPreference = () => {
-      this.reducedMotion.set(motionPreference.matches || typeof stage.animate !== 'function');
+      this.reducedMotion.set(motionPreference.matches || !canAnimate);
       this.playRequested.set(false);
       this.refreshPlayback();
       this.reset();
@@ -188,13 +236,18 @@ export class TransferDemoComponent {
     // Flight paths use the current scene geometry. Start from the initial frame after a reflow.
     let width = stage.clientWidth;
     let height = stage.clientHeight;
+    const wire = this.wire.nativeElement;
+    let gap = wire.getBoundingClientRect().width;
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(() => {
-      if (stage.clientWidth === width && stage.clientHeight === height) return;
+      const nextGap = wire.getBoundingClientRect().width;
+      if (stage.clientWidth === width && stage.clientHeight === height && nextGap === gap) return;
+      gap = nextGap;
       width = stage.clientWidth;
       height = stage.clientHeight;
       if (this.started()) this.zone.run(() => this.reset());
     });
     resize?.observe(stage);
+    resize?.observe(wire);
 
     motionPreference.addEventListener('change', onMotionChange);
     document.addEventListener('visibilitychange', refresh);
@@ -233,7 +286,7 @@ export class TransferDemoComponent {
         this.advance();
       } else {
         this.started.set(true);
-        this.waitForNextPhase(timing.startHold);
+        this.waitForNextPhase(timing.introHold);
       }
     }
   }
@@ -298,8 +351,12 @@ export class TransferDemoComponent {
     };
   }
 
-  private captureFrame(): void {
-    this.renderFrames([this.nextFrame++, ...this.frames()], this.flights());
+  private captureFrame(startTime?: number): void {
+    this.renderFrames([this.nextFrame++, ...this.frames()], this.flights(), timing.approach, startTime);
+  }
+
+  private capturePair(): number[] {
+    return initialFrames.map(() => this.nextFrame++).reverse();
   }
 
   private renderFrames(frames: number[], flights: Flight[], duration = timing.approach, startTime?: number): void {
@@ -338,24 +395,25 @@ export class TransferDemoComponent {
       }
 
       const start = { transform: transformAt(.035), opacity: 0 };
-      // New frames are prepended, so the first one to move fills the front slot.
+      // New frames enter front first. Both reach their slots by the next departure.
       const delay = (arrivalCount - 1 - index) * timing.refillGap;
-      if (arrivalCount > 1 && delay === 0) {
+      if (arrivalCount > 1 && !previousFrames.length) {
+        const glide = Math.max(timing.approach, duration - delay);
         this.animate(tile, [
           { ...start, easing: 'cubic-bezier(.15,.4,.35,.95)' },
           {
             transform: transformAt(target.depth * .9),
             opacity: 1,
-            offset: timing.approach / refillGlide,
+            offset: timing.approach / glide,
             easing: 'cubic-bezier(.2,.08,.34,1)'
           },
           finish
-        ], { duration: refillGlide, fill: 'backwards' }, startTime);
+        ], { duration: glide, delay, fill: 'backwards' }, startTime);
         continue;
       }
 
       const mergeOffset = timing.approach / duration;
-      if (mergeOffset === 1) {
+      if (mergeOffset === 1 || (arrivalCount === 1 && !previousFrames.length)) {
         this.animate(tile, [start, finish], { duration, delay, fill: 'backwards', easing: 'cubic-bezier(.18,.55,.35,1)' }, startTime);
         continue;
       }
@@ -372,105 +430,152 @@ export class TransferDemoComponent {
     }
   }
 
-  private send(backlog: boolean, startTime?: number): void {
+  private send(delivery: Delivery, startTime?: number): void {
+    const backlog = delivery === 'backlog';
+    const recordId = this.sendingRecordId;
     const frames = this.frames();
-    const queue = this.queue.nativeElement;
-    const tiles = Array.from(queue.children).reverse();
-    const next = backlog
-      ? initialFrames.map(() => this.nextFrame++).reverse()
-      : [this.nextFrame++, ...frames.slice(0, -1)];
+    const departing = frames.slice(backlog ? -recoveryBatchSize : -1).reverse();
+    const next = [this.nextFrame++, ...frames.slice(0, -departing.length)];
+    if (backlog) this.connection.set('online');
     if (this.reducedMotion()) {
       this.frames.set(next);
-      if (backlog) this.connection.set('online');
-      this.receipt.set(backlog ? 'backlog' : 'part');
+      this.receiveParts(recordId, departing);
       return;
     }
 
     const stage = this.stage.nativeElement;
+    const queue = this.queue.nativeElement;
+    const tiles = Array.from(queue.children).reverse();
     const stageRect = stage.getBoundingClientRect();
     const queueRect = queue.getBoundingClientRect();
-    const receiver = this.receiver.nativeElement.getBoundingClientRect();
-    const slot = this.receiverSlot.nativeElement.getBoundingClientRect();
-    const stageLeft = stageRect.left + stage.clientLeft;
-    const stageTop = stageRect.top + stage.clientTop;
-    const flights = tiles.slice(0, backlog ? tiles.length : 1).map((tile, index) => {
+    const stageOrigin = { left: stageRect.left + stage.clientLeft, top: stageRect.top + stage.clientTop };
+    const flights = tiles.slice(0, departing.length).map((tile, index) => {
       const pose = this.readPose(tile);
       const size = getComputedStyle(tile);
       return {
         ...pose,
-        frame: frames[frames.length - 1 - index],
-        left: pose.left + queueRect.left - stageLeft,
-        top: pose.top + queueRect.top - stageTop,
+        frame: departing[index],
+        left: pose.left + queueRect.left - stageOrigin.left,
+        top: pose.top + queueRect.top - stageOrigin.top,
         width: Number.parseFloat(size.width),
         height: Number.parseFloat(size.height)
       };
     });
 
-    this.renderFrames(backlog ? [] : next, flights, frameInterval, startTime);
-    const lead = flights[0];
-    const launch: Pose = {
-      left: Math.min(queueRect.right - stageLeft + lead.width * .12, stage.clientWidth - lead.width / 2 - 5),
-      top: lead.top,
-      transform: 'scale(1)'
-    };
-    const flightMotions = this.deliveries.map(({ nativeElement }, index) => {
-      const flight = flights[index];
-      const slotTop = slot.top - stageTop;
-      const faceHeight = receiver.bottom - slot.bottom;
-      const entryScale = Math.min(.58, slot.width * .55 / flight.width);
-      const entry: Pose = {
-        left: slot.left + slot.width / 2 - stageLeft + (index - (flights.length - 1) / 2) * 4,
-        top: slotTop - flight.height * entryScale / 2,
-        transform: `scale(${entryScale})`
-      };
-      const opening: Pose = {
-        ...entry,
-        top: slotTop + slot.height / 2,
-        transform: `scale(${entryScale * .8})`
-      };
-      const inside = {
-        ...opening,
-        top: slot.bottom - stageTop + faceHeight / 2,
-        transform: `scale(${Math.min(entryScale * .65, faceHeight * .72 / flight.height)})`
-      };
-      const flattenAt = backlog ? .51 : .28;
-      const route: Keyframe[] = [
-        { transform: this.poseTransform(flight, flight), offset: 0 },
-        { transform: this.poseTransform(launch, flight), offset: flattenAt },
-        { transform: this.poseTransform(entry, flight), offset: .73 },
-        { transform: this.poseTransform(opening, flight), offset: .86 },
-        { transform: this.poseTransform(inside, flight), offset: 1 }
-      ];
-      if (index > 0) {
-        route.splice(1, 0, { transform: this.poseTransform(lead, flight), offset: .36 });
-      }
-      return this.animate(nativeElement, route, {
-        duration: backlog ? timing.backlogFlight : timing.singleFlight,
-        delay: index * timing.backlogGap,
-        fill: 'both',
-        easing: 'cubic-bezier(.34,.04,.4,1)'
-      }, startTime);
-    });
-
-    if (backlog) {
-      const refill = this.animate(queue, [], { duration: batchRefillDelay }, startTime);
-      refill.finished.then(() => {
-        if (this.disposed || this.frames().length) return;
-        this.connection.set('online');
-        const arrivalTime = typeof refill.startTime === 'number' ? refill.startTime + batchRefillDelay : undefined;
-        this.renderFrames(next, this.flights(), timing.approach, arrivalTime);
-      }, () => {});
+    this.renderFrames(next, flights, frameInterval, startTime);
+    const flightMotions = this.flyToServer(flights, stageOrigin, backlog, startTime);
+    if (this.currentRecord()?.id !== recordId && typeof IntersectionObserver !== 'undefined') {
+      this.openWhenEnteringSlot(recordId, flights, flightMotions[0]);
     }
 
+    for (const [index, motion] of flightMotions.entries()) {
+      motion.finished.then(() => {
+        if (!this.disposed && this.flights() === flights) this.receiveParts(recordId, [flights[index].frame]);
+      }, () => {});
+    }
     Promise.all(flightMotions.map(motion => motion.finished)).then(() => {
       if (this.disposed || this.flights() !== flights) return;
       this.flights.set([]);
-      this.receipt.set(backlog ? 'backlog' : 'part');
       this.animate(this.receiverLights.nativeElement, [
         { opacity: 1, filter: 'brightness(2) drop-shadow(0 0 3px #9ef5d8)' },
         { opacity: .58, filter: 'none' }
       ], { duration: timing.receipt, easing: 'ease-out' });
     }, () => {});
+  }
+
+  private openWhenEnteringSlot(id: number, flights: Flight[], motion: Animation): void {
+    const tile = this.deliveries.first.nativeElement;
+    const root = tile.parentElement!;
+    const bounds = root.getBoundingClientRect();
+    const slot = this.receiverSlot.nativeElement.getBoundingClientRect();
+    const center = slot.left + slot.width / 2;
+    // Observe contact at the center of the mouth, independent of arc length or playback speed.
+    const rootMargin = [bounds.top - slot.top, center + 1 - bounds.right,
+      slot.bottom - bounds.bottom, bounds.left - center + 1].map(px => `${px}px`).join(' ');
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting) && !this.disposed && this.flights() === flights) {
+        this.zone.run(() => this.openRecording(id));
+        observer.disconnect();
+      }
+    }, { root, rootMargin });
+    observer.observe(tile);
+    const disconnect = () => observer.disconnect();
+    motion.finished.then(disconnect, disconnect);
+  }
+
+  private openRecording(id: number): void {
+    if (this.currentRecord()?.id === id) return;
+    // Keep one extra row while the oldest recording slides out.
+    this.records.update(history => [{ id, frames: [], phase: 'receiving' }, ...history.slice(0, this.visibleRecordingLimit)]);
+  }
+
+  private receiveParts(id: number, arrivals: readonly number[]): void {
+    this.openRecording(id);
+    this.records.update(([active, ...older]) => [{ ...active, frames: [...active.frames, ...arrivals] }, ...older]);
+  }
+
+  private setRecordingPhase(phase: 'signing' | 'ready'): void {
+    this.records.update(([current, ...history]) => [{ ...current, phase }, ...history]);
+  }
+
+  private flyToServer(flights: Flight[], origin: Position, backlog: boolean, startTime?: number): Animation[] {
+    const lead = flights[0];
+    const stage = this.stage.nativeElement;
+    const slot = this.receiverSlot.nativeElement.getBoundingClientRect();
+    const receiver = this.receiver.nativeElement.getBoundingClientRect();
+    const dockX = slot.left + slot.width / 2 - origin.left;
+    const slotY = slot.top - origin.top;
+    const span = dockX - lead.left;
+    const entryScale = Math.min(.58, slot.width * .55 / lead.width);
+    const entryY = slotY - lead.height * entryScale / 2;
+    const faceHeight = receiver.bottom - slot.bottom;
+    const hiddenScale = Math.min(entryScale * .65, faceHeight * .72 / lead.height);
+    const hiddenY = slot.bottom - origin.top + lead.height * hiddenScale / 2 + 1;
+
+    const liftRatio = Number(getComputedStyle(stage).getPropertyValue('--flight-arc-rise'));
+    const crestX = lead.left + span * .58;
+    const crestY = Math.max(lead.height * .56 + 6, Math.min(lead.top, entryY) - span * Math.max(0, liftRatio));
+    // Both cubics share a horizontal tangent at the crest. The last tangent leads straight into the slot.
+    const arc = [
+      `C ${lead.left + span * .2} ${lead.top}, ${crestX - span * .23} ${crestY}, ${crestX} ${crestY}`,
+      `C ${crestX + span * .25} ${crestY}, ${dockX} ${crestY + (entryY - crestY) * .44}, ${dockX} ${entryY}`,
+      `V ${hiddenY}`
+    ].join(' ');
+    const pathLength = (path: string) => {
+      const measure = stage.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'path');
+      measure.setAttribute('d', path);
+      return measure.getTotalLength();
+    };
+    const arcLength = backlog ? pathLength(`M ${lead.left} ${lead.top} ${arc}`) : 0;
+
+    return this.deliveries.map(({ nativeElement }, index) => {
+      const flight = flights[index];
+      let path = `M ${flight.left} ${flight.top}`;
+      let pickup = 0;
+      if (index > 0) {
+        // The rear cards catch up inside the phone and leave on the same tangent as the lead.
+        const gap = lead.left - flight.left;
+        path += ` Q ${lead.left - gap * .35} ${lead.top}, ${lead.left} ${lead.top}`;
+        const approachLength = pathLength(path);
+        pickup = approachLength / (approachLength + arcLength);
+      }
+      nativeElement.style.offsetPath = `path("${path} ${arc}")`;
+      const alongArc = (fraction: number) => pickup + (1 - pickup) * fraction;
+      const poses: Keyframe[] = [{ offset: 0, offsetDistance: '0%', transform: flight.transform }];
+      if (index > 0) poses.push({ offset: pickup, transform: lead.transform });
+      poses.push(
+        { offset: alongArc(.30), transform: 'rotate(-5deg) scale(1)' },
+        { offset: alongArc(.56), transform: 'rotate(-2deg) scale(.94)' },
+        { offset: alongArc(.83), transform: `rotate(0deg) scale(${entryScale})` },
+        { offset: 1, offsetDistance: '100%', transform: `rotate(0deg) scale(${hiddenScale})` }
+      );
+      return this.animate(nativeElement, poses, {
+        duration: backlog ? timing.backlogFlight : timing.singleFlight,
+        delay: index * timing.backlogGap,
+        easing: 'cubic-bezier(.32,.06,.46,1)',
+        fill: 'both'
+      }, startTime);
+    });
   }
 
   private clearMotions(): void {
@@ -482,13 +587,15 @@ export class TransferDemoComponent {
   private reset(): void {
     this.clearMotions();
     this.phaseIndex = 0;
-    this.nextFrame = initialFrames.length;
-    this.frames.set(initialFrames);
+    this.nextFrame = 0;
+    this.sendingRecordId = 0;
+    this.records.set([]);
+    this.frames.set([]);
     this.flights.set([]);
     this.focusing.set(false);
     this.connection.set('online');
-    this.receipt.set(null);
+    this.recorderAction.set(null);
     this.started.set(this.running());
-    if (this.running()) this.waitForNextPhase(timing.startHold);
+    if (this.running()) this.waitForNextPhase(timing.introHold);
   }
 }

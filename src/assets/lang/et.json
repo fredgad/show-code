@@ -38,6 +38,12 @@
     }
   },
   "verify": {
+    "gesture_title": "Täiendav kontroll",
+    "gesture_manual": "Server andis ülesande salvestaja soovil. Võrdle näidist käe liikumisega videos. Jälgi, kuidas käsi pildi üksikasju varjab. Kui dokumendi tekst jääb sõrmede peal nähtavaks, võrdle kõrvalolevaid kaadreid. See võib viidata pildile lisatud kihile.",
+    "gesture_shown": "Ülesande kuvamise aeg",
+    "gesture_unaligned": "Selles salvestises puudub ülesande kuvamise ajatempel.",
+    "gesture_sample": "Näidis",
+    "gesture_fragment": "Žesti katkend",
     "eyebrow": "Tõendi kontrollimine",
     "title": "Kontrolli salvestist",
     "header_title": "Kontroll",

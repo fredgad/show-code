@@ -1,0 +1,28 @@
+<p>{{ t('manual') }}</p>
+<div class="player">
+  <video #video [src]="url" controls playsinline preload="metadata"
+         (timeupdate)="updateSample(video)" (seeked)="updateSample(video)"></video>
+  @if (active; as sample) {
+    <div class="sample">
+      <img [attr.src]="samples.get(sample.gesture.imageSha256)" [class.mirror]="sample.gesture.mirror" alt="">
+      {{ t('sample') }}
+    </div>
+  }
+</div>
+@for (event of events; track event.id) {
+  <article>
+    <img class="reference" loading="lazy" [attr.src]="samples.get(event.gesture.imageSha256)"
+         [class.mirror]="event.gesture.mirror" [alt]="t('sample')">
+    <div>
+      <strong>{{ event.gesture.instruction[language] || event.gesture.instruction['en'] }}</strong>
+      @if (event.displayVideoOffsetMs != null) {
+        <button type="button" (click)="seek(video, event.displayVideoOffsetMs)">{{ t('shown') }} · {{ position(event.displayVideoOffsetMs) }}</button>
+      } @else {
+        <p>{{ t('unaligned') }}</p>
+        @if (event.reviewStartMs != null) {
+          <button type="button" (click)="seek(video, event.reviewStartMs)">{{ t('fragment') }} · {{ position(event.reviewStartMs) }}</button>
+        }
+      }
+    </div>
+  </article>
+}

@@ -1,3 +1,43 @@
+.transfer {
+  display: grid;
+  grid-template: 'intro stage' / minmax(0, .83fr) minmax(0, 1.17fr);
+  column-gap: clamp(2rem, 5.4vw, 5.2rem);
+  scroll-margin-block-start: 1rem;
+}
+.transfer-intro { grid-area: intro; align-self: center; }
+.transfer-intro h2 {
+  margin: 0;
+  font-size: clamp(2.2rem, 3.8vw, 3.65rem);
+  line-height: 1.04;
+  font-weight: 680;
+  letter-spacing: -.053em;
+  text-wrap: balance;
+}
+.transfer-intro p {
+  margin: 1.05rem 0 0;
+  max-width: 36ch;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.35vw, 1.13rem);
+  line-height: 1.55;
+}
+.transfer-media {
+  grid-area: stage;
+  display: grid;
+  container-type: inline-size;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #30475c;
+  border-radius: 1.15rem;
+  background: radial-gradient(circle, #a6bac320 .7px, transparent 1px) 0 0 / 12px 12px,
+    linear-gradient(145deg, #253d52, #142538 52%, #233b40);
+}
+// Reserve room for both the phone and three recording cards before the demo loads.
+.transfer-media > * { min-block-size: max(29rem, 11.15rem + clamp(262px, 50.6cqw, 313px)); }
+@container (max-width: 480px) {
+  .transfer-media > * {
+    min-block-size: max(27.5rem, 11.2rem + min(248px, 73.333cqw - 18.67px));
+  }
+}
 .presentation-icon,
 .verify-icon {
   display: grid;
@@ -94,6 +134,7 @@
   align-items: stretch;
 }
 .situations-image {
+  aspect-ratio: 1280 / 853;
   width: 100%;
   height: 100%;
   min-height: 19rem;
@@ -301,4 +342,31 @@
   .verify-band h2 {
     text-wrap: balance;
   }
+}
+
+@media (max-width: 54rem) {
+  .transfer {
+    grid-template: 'intro' 'stage' / minmax(0, 1fr);
+    row-gap: 1.25rem;
+  }
+  .transfer-intro p { max-width: 55ch; }
+}
+@media (max-width: 30rem) {
+  .transfer-intro h2 { font-size: clamp(1.85rem, 8vw, 2.4rem); }
+  .transfer-intro p { margin-top: .75rem; }
+}
+
+// Keep the text and anchor targets in the HTML while the browser skips offscreen layout and paint.
+.presentation, .situations, .verify-band, .faq {
+  content-visibility: auto;
+}
+.presentation { contain-intrinsic-block-size: auto 8rem; }
+.situations { contain-intrinsic-block-size: auto 29rem; }
+.verify-band { contain-intrinsic-block-size: auto 5.5rem; }
+.faq { contain-intrinsic-block-size: auto 16rem; }
+
+@media (max-width: 44rem) {
+  .situations { contain-intrinsic-block-size: auto 40rem; }
+  .verify-band { contain-intrinsic-block-size: auto 11rem; }
+  .faq { contain-intrinsic-block-size: auto 19rem; }
 }

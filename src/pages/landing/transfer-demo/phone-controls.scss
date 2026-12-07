@@ -1,0 +1,92 @@
+.source-state {
+  display: grid;
+  align-content: center;
+  height: 3.75em;
+  color: #dbeef1;
+  font-size: clamp(.7rem, 2.8cqw, .78rem);
+  line-height: 1.25;
+  text-align: center;
+}
+.source-state span { font-size: inherit; }
+.offline .source-state { color: var(--gold); }
+.phone-controls {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 0 6px 17px;
+}
+.phone-record {
+  --stop-plate: #ff8d89;
+  --pressed-plate: #ffb2a9;
+  display: grid;
+  width: min(76%, 148px);
+  height: clamp(1.65rem, 7.5cqw, 2rem);
+}
+.record-key {
+  --rest-fill: transparent;
+  --press-fill: #ffffff1a;
+  --press-highlight: #ffffff40;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: .38rem;
+}
+.record-key.active {
+  --rest-fill: var(--stop-plate);
+  --press-fill: var(--pressed-plate);
+  --press-highlight: #ffd0c2;
+  background-color: var(--rest-fill);
+}
+.record-key.active::before {
+  content: '';
+  width: .56rem;
+  aspect-ratio: 1;
+  border-radius: 1px;
+  background: #520e16;
+}
+.record-key.idle svg { width: 1.35rem; height: 1.35rem; fill: #fff; }
+.phone-record[data-action^='press-'] .record-key {
+  background-color: var(--press-fill);
+  transform: translateY(1px) scale(.94);
+  box-shadow: inset 0 0 0 1.5px #fff5ec;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .paused { --shutter-play-state: paused; }
+  .phone-record[data-action] .record-key {
+    animation: plate-on .24s ease-out both var(--shutter-play-state, running);
+  }
+  .phone-record[data-action^='press-'] .record-key {
+    animation-name: key-down;
+    animation-duration: var(--press-pulse-time);
+  }
+  .phone-record[data-action='stop'] .record-key {
+    animation-name: plate-off;
+  }
+  .phone-record[data-action^='press-'] .record-key::after {
+    content: '';
+    position: absolute;
+    width: 1.5rem;
+    aspect-ratio: 1;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #90443f66;
+    animation: key-touch var(--press-pulse-time) ease-out both var(--shutter-play-state, running);
+  }
+  @keyframes plate-on { from { background-color: transparent; transform: scale(.95); } }
+  @keyframes key-down {
+    from { background-color: var(--rest-fill); transform: none; box-shadow: 0 0 0 0 #ffe0d5; }
+    32% {
+      background-color: var(--press-highlight);
+      transform: translateY(1px) scale(.91);
+      box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px #ffe0d5b3;
+    }
+    to { box-shadow: inset 0 0 0 1.5px #fff5ec, 0 0 0 8px #ffe0d500; }
+  }
+  @keyframes key-touch {
+    from { opacity: .55; transform: scale(.5); }
+    30% { opacity: 1; }
+    to { opacity: 0; transform: scale(1.55); }
+  }
+  @keyframes plate-off { from { background-color: var(--pressed-plate); transform: translateY(1px) scale(.94); } }
+}

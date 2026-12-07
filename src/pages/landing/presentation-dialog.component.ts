@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, Input, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, EventEmitter, HostListener, Injector, Input, Output, ViewChild, afterNextRender, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { SiteThemeService } from '@shared/services';
 import { LandingPresentationCopy } from './landing.copy';
@@ -12,6 +12,7 @@ import { LandingPresentationCopy } from './landing.copy';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PresentationDialogComponent {
+  private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
@@ -23,6 +24,10 @@ export class PresentationDialogComponent {
 
   @Input({ required: true }) public copy!: LandingPresentationCopy;
   @Input({ required: true }) public language!: string;
+  @Input({ required: true }) public set opener(element: HTMLElement | null) {
+    if (element) afterNextRender(() => this.open(element), { injector: this.injector });
+  }
+  @Output() public readonly dismissed = new EventEmitter<void>();
   @ViewChild('dialog', { static: true }) private dialog!: ElementRef<HTMLDialogElement>;
   @ViewChild('frame') private frame?: ElementRef<HTMLIFrameElement>;
 
@@ -41,15 +46,18 @@ export class PresentationDialogComponent {
     }
 
     this.trigger = trigger;
-    if (this.loadedLanguage !== this.language || this.loadedThemeId !== this.siteTheme.theme().id || this.status() === 'error') {
-      this.load();
-    }
 
     const origin = trigger.getBoundingClientRect();
     dialog.classList.remove('is-opening');
     dialog.showModal();
     this.setOpeningOrigin(dialog, origin);
     dialog.classList.add('is-opening');
+    void this.siteTheme.initialize().then(() => {
+      if (!dialog.open || !dialog.isConnected) return;
+      if (this.loadedLanguage !== this.language || this.loadedThemeId !== this.siteTheme.theme().id || this.status() === 'error') {
+        this.load();
+      }
+    });
   }
 
   private setOpeningOrigin(dialog: HTMLDialogElement, origin: DOMRect): void {
@@ -86,6 +94,7 @@ export class PresentationDialogComponent {
 
   public restoreFocus(): void {
     this.trigger?.focus({ preventScroll: true });
+    this.dismissed.emit();
   }
 
   public closeFromBackdrop(event: MouseEvent): void {

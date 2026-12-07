@@ -1,9 +1,15 @@
 <header class="site-header">
   <div class="topbar">
     <div class="brand">
-      <a class="brand-logo" routerLink="/" [attr.aria-label]="text(siteCopy.home)">
-        <img [src]="siteTheme.logoPath()" alt="" width="32" height="30" />
-        @if (layout === 'landing') { E-stream }
+      <a class="brand-logo" routerLink="/" [attr.aria-label]="siteTheme.brandReady() ? text(siteCopy.home).replace('E-stream', siteTheme.brandName()) : text(copy.home)">
+        @if (siteTheme.brandReady()) {
+          @if (layout === 'landing' && siteTheme.theme().wordmarkPath; as wordmarkPath) {
+            <img [src]="wordmarkPath" alt="" width="140" height="22" />
+          } @else {
+            <img [src]="siteTheme.iconPath()" alt="" width="32" height="30" />
+            @if (layout === 'landing') { {{ siteTheme.brandName() }} }
+          }
+        }
       </a>
       @switch (layout) {
         @case ('profile') {

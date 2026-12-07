@@ -1,0 +1,265 @@
+.hero-scene-caption {
+  display: grid;
+  grid-area: caption;
+  grid-template-columns: minmax(0, 34rem);
+  justify-content: center;
+  margin-inline: clamp(1rem, 2.5vw, 2.75rem);
+  color: #f4f0e8;
+  font-size: clamp(1.075rem, 1.7vw, 1.5rem);
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+
+// The longest caption sets the available height across all three scenes.
+.hero-scene-caption > div {
+  grid-area: 1 / 1;
+  align-self: center;
+  opacity: calc((1 - var(--demo-fade-opacity, 0)) * var(--gesture-caption-opacity, 1));
+  font: inherit;
+}
+
+.hero-scene-caption > [aria-hidden="true"] {
+  visibility: hidden;
+}
+
+// Fade out the signing caption before revealing the instruction during the palm-button pulse.
+.hero-scene-caption.is-requesting-gesture > [data-caption="document"] {
+  visibility: visible;
+  --gesture-caption-opacity: clamp(0, 1 - 3 * var(--demo-gesture-tap, 0), 1);
+}
+
+.hero-scene-caption.is-requesting-gesture > [data-caption="gesture"] {
+  --gesture-caption-opacity: clamp(0, 3 * var(--demo-gesture-tap, 0) - 1, 1);
+}
+
+.hero-scene-caption h2 {
+  margin-block-end: 0.32rem;
+  color: #ffda96;
+  font-size: clamp(1.55rem, 2.9vw, 2.75rem);
+  font-weight: 660;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.hero-waterfront .hero-media :is(img, video) {
+  object-position: 51% 64%;
+}
+
+.hero-document .hero-media {
+  overflow: hidden;
+  // Extend the bare tabletop from the opening frame underneath the copy.
+  background: #302a23 url('/assets/landing/document.webp') left center / 178% auto no-repeat;
+}
+
+.hero-document .hero-media :is(img, video) {
+  left: auto;
+  width: 56%;
+  object-position: 28% 54%;
+  mask-image: linear-gradient(90deg, transparent 22%, #000 45%);
+}
+
+.hero-document .hero-media::after {
+  background: linear-gradient(90deg, #10191d75 0% 41%, #10191d82 57%, transparent 79%),
+    linear-gradient(0deg, #0b15226b, transparent 36%);
+}
+
+.recorder-shortcut-mask {
+  overflow: hidden;
+  clip-path: inset(0 0 calc((1 - var(--demo-shortcut-text, 0)) * 100%) 0);
+}
+
+.recorder-shortcut-copy {
+  padding-block-start: 0.5rem;
+  transform: translateY(calc((var(--demo-shortcut-text, 0) - 1) * 0.5rem));
+}
+
+.recorder-shortcut-leader {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.recorder-shortcut-leader path {
+  fill: none;
+  stroke: #ffffffc9;
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+  stroke-dasharray: 1px;
+  stroke-dashoffset: calc((1 - var(--demo-shortcut-line, 0)) * 1px);
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .recorder-showcase:not(.has-motion) .recorder-shortcut {
+    --demo-shortcut-line: 1;
+    --demo-shortcut-text: 1;
+  }
+}
+
+@media (max-width: 44rem) {
+  .hero-scene-caption {
+    display: contents;
+    font-size: clamp(0.82rem, 3.55vw, 0.99rem);
+    line-height: 1.4;
+    text-align: start;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-scene-caption > div {
+    grid-area: intro-start / 1 / shortcut-end / 2;
+    justify-self: start;
+    width: min(var(--caption-max-width), 100% - var(--preview-inline-inset) - 0.5rem);
+    margin-block: var(--preview-block-inset) calc(var(--preview-block-inset) + var(--playback-clearance, 0px));
+    margin-inline: var(--preview-inline-inset) 0.5rem;
+  }
+
+  .hero-scene-caption > [data-caption="tunnel"] {
+    grid-row: intro;
+    align-self: end;
+    margin-block-end: 0.65rem;
+  }
+
+  .hero-scene-caption h2 { font-size: 1.2em; }
+
+  .recorder-shortcut-gesture {
+    margin-block: 0.12rem;
+    font-size: clamp(0.82rem, 3.1vw, 0.93rem);
+    line-height: 1.25;
+  }
+
+  :is(.hero-tunnel, .hero-waterfront) .hero-media::after {
+    background: linear-gradient(180deg, var(--hero-background), transparent 15% 80%, var(--hero-background)),
+      linear-gradient(90deg, #071828be, #07182886 36%, transparent 66%);
+  }
+
+  .hero-waterfront .hero-media :is(img, video) {
+    left: auto;
+    width: min(185%, 61rem);
+    max-width: none;
+    object-position: right min(0px, 50% + 3rem);
+  }
+
+  .hero-document .hero-media {
+    background-size: cover;
+  }
+
+  .hero-document .hero-media :is(img, video) {
+    width: 100%;
+    object-position: left center;
+    mask-image: linear-gradient(90deg, transparent 25%, #000 44%);
+  }
+
+  .hero-document .hero-media::after {
+    background: linear-gradient(180deg, var(--hero-background), transparent 14% 80%, var(--hero-background)),
+      linear-gradient(90deg, #10191d73 0% 26%, #10191d80 45%, transparent 66%);
+  }
+}
+
+@media (max-width: 23.4rem) {
+  .hero-scene-caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0.65rem var(--preview-inline-inset) 0.9rem;
+    background: linear-gradient(transparent, #0a1929a6);
+  }
+  .hero-scene-caption > div,
+  .hero-scene-caption > [data-caption="tunnel"] {
+    grid-area: 1 / 1;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.recorder-gesture-guide {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 60%, #102033d9 0% 30%, #102033a6 70%, #10203364);
+  font-size: clamp(0.69rem, var(--recorder-width) / 16, 0.83rem);
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.recorder-gesture-guide.is-visible {
+  opacity: var(--demo-gesture-opacity, 0);
+}
+
+.recorder-gesture-guide::before {
+  flex: 0 0 50%;
+  content: '';
+}
+
+// Only the lower half of the sprite occupies space between the center and the label.
+.recorder-gesture-anchor {
+  position: relative;
+  width: 56%;
+  min-height: 0;
+  aspect-ratio: 7 / 3;
+}
+
+.recorder-gesture-artwork {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 200%;
+  aspect-ratio: 7 / 6;
+  transform: translateX(-50%);
+  background: url('/assets/landing/left-hand-arc-frames.webp') var(--demo-gesture-frame, 0% 0%) / 800% 600% no-repeat;
+}
+
+.recorder-gesture-label {
+  flex: none;
+  max-width: calc(100% - 0.5rem);
+  margin-block: 0.2rem;
+  color: #fffdf7;
+  font-weight: 620;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 1px 2px #0b1728;
+}
+
+.recorder-gesture-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 1.5em;
+  aspect-ratio: 1;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  color: #eff7ff;
+  background: #ffffff16;
+}
+
+.recorder-gesture-button .icon {
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.recorder-gesture-button.is-pressed {
+  background: #4384b9;
+}
+
+.recorder-gesture-button.is-pressed .icon {
+  transform: scale(calc(0.82 + 0.18 * var(--demo-gesture-tap, 0)));
+}
+
+.recorder-gesture-button.is-pressed::after {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid #d4edff;
+  border-radius: inherit;
+  opacity: calc(1 - var(--demo-gesture-tap, 0));
+  transform: scale(calc(0.9 + 0.95 * var(--demo-gesture-tap, 0)));
+  content: '';
+}

@@ -152,6 +152,21 @@
           @if (statusHint) { <p class="verify-result-description">{{ statusHint }}</p> }
 
           @if (result.status === 'valid') {
+            @if (result.evidence?.gestureChallenges; as gestures) {
+              @if (gestureVideoFile; as file) {
+                <details class="verify-disclosure" #gestureDisclosure [open]="gestureReviewOpen"
+                         (toggle)="gestureReviewOpen = gestureDisclosure.open">
+                  <summary>
+                    {{ t('gesture_title') }}
+                    <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron' }"></ng-container>
+                  </summary>
+                  @if (gestureReviewOpen) {
+                    <org-verify-gestures [file]="file" [events]="gestures" [language]="locale()"
+                      [packageSample]="gesturePackageSample"></org-verify-gestures>
+                  }
+                </details>
+              }
+            }
             @if (result.evidence?.captureManifest; as capture) {
               <section class="verify-record-note" [class.is-warning]="capture.completeness !== 'complete'">
                 <h3>{{ t(capture.completeness === 'complete' ? 'capture_complete' : capture.completeness === 'incomplete' ? 'capture_incomplete' : 'capture_uploading') }}</h3>
